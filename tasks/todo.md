@@ -783,6 +783,6 @@ ninguna búsqueda comercial en top 30; 24 páginas indexadas y 27 descubiertas s
   embudo y caja 0 fallos, endpoints 2.814/0. gestion.mjs falla en «Listo: 2 productos creados» (importar desde la demo):
   falla IGUAL sin estos cambios (comprobado con git stash) → pendiente aparte, no lo causa la app.
 - Paquete: pro.regenta.android · clave de subida en el scratchpad (android-clave-regenta) · huella 9A:D0:…:DB:45 en assetlinks.
-- [ ] Oscar: crear la app en Play Console (misma cuenta de organización que Staggio) y subir el .aab a prueba interna/producción
-- [ ] Al activar Play App Signing: añadir la huella de la clave de firma de Google a public/.well-known/assetlinks.json
+- [x] App creada en Play Console (IA DEV INVESTIMENTS CODE EUROPE), contenido, ficha y prueba interna 1.0.0 publicada (28/11)
+- [x] Huella de la firma de Google (0D:ED:…:89:DF) añadida a assetlinks.json (28/11)
 - [ ] gestion.mjs: arreglar la importación en la demo (fallo previo)
