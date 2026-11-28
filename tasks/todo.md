@@ -786,3 +786,7 @@ ninguna búsqueda comercial en top 30; 24 páginas indexadas y 27 descubiertas s
 - [x] App creada en Play Console (IA DEV INVESTIMENTS CODE EUROPE), contenido, ficha y prueba interna 1.0.0 publicada (28/11)
 - [x] Huella de la firma de Google (0D:ED:…:89:DF) añadida a assetlinks.json (28/11)
 - [ ] gestion.mjs: arreglar la importación en la demo (fallo previo)
+- [x] 28/11: producción 1.0.0 (Colombia) enviada a revisión de Google con ficha (texto, icono, gráfico, 5 capturas), contenido
+      (privacidad, anuncios no, acceso con la demo «Carlos – Dueño», clasificación IARC, 18+, seguridad de datos, sin ID de
+      publicidad, no gubernamental, sin funciones financieras ni de salud), categoría Empresa y contacto
+- [ ] Cuando Google apruebe: comprobar que la app abre a pantalla completa (assetlinks con la huella 0D:ED…)

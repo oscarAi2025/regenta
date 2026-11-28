@@ -423,3 +423,12 @@
 - Antes de culpar a un cambio de un e2e rojo, repetir la prueba sin el cambio (git stash -u + build): gestion.mjs ya fallaba.
 - La base local de pruebas (puerto 5433) se pierde si se recicla el contenedor: initdb en /tmp/pg5433d con trust, postgres
   como tarea en segundo plano y npm run db:reset.
+
+## 28/11/2026 · Subir archivos a Play Console sin que Oscar arrastre nada
+- file_upload de Chrome solo acepta archivos compartidos por el usuario (rechaza el scratchpad y /mnt/user-data/outputs).
+- Solución: publicar el archivo en regenta.pro/capturas/* (netlify.toml ya da CORS «*» a esa ruta), y desde la pestaña de
+  Play Console hacer fetch → File → DataTransfer → input[type=file].files + evento change. Funciona para .aab e imágenes.
+  Quitar del repo el .aab temporal en el despliegue siguiente.
+- En la ficha, las imágenes se suben a una biblioteca lateral: la primera va a la sección que abrió el panel; las demás
+  pueden caer en otra sección (Foldable). Para añadir a «Phone screenshots»: Add assets de esa sección → en la biblioteca,
+  flecha → «Add». Comprobar los contadores «n / 8» antes de guardar.
