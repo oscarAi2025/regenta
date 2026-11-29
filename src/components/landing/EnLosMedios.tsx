@@ -11,7 +11,7 @@ export function EnLosMedios() {
         <div className="grid lg:grid-cols-[1fr_auto] gap-6 items-end">
           <div>
             <p className="text-sm font-semibold text-teal-700">Regenta en los medios de {paises.join(" y ")}</p>
-            <h2 id="medios-titulo" className="mt-2 font-cond text-[40px] sm:text-[60px] leading-[0.95] tracking-[-0.01em]" style={{ fontWeight: 700 }}>Lo que dicen de nosotros</h2>
+            <h2 id="medios-titulo" className="mt-2 font-cond text-[40px] sm:text-[60px] leading-[0.95] tracking-[-0.01em]" style={{ fontWeight: 700 }}>Lo que dice de nosotros la prensa</h2>
             <p className="mt-4 text-lg text-ink/75 max-w-[38em]">La prensa ya cuenta cómo Regenta ayuda a las droguerías a facturar ante la DIAN, controlar vencimientos y vender mejor con inteligencia artificial.</p>
           </div>
           <Link href="/en-los-medios" className="hidden lg:inline-flex font-semibold underline underline-offset-4 hover:text-teal-700">Ver todas las notas</Link>
