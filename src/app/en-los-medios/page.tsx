@@ -10,8 +10,8 @@ import { PRENSA, fechaLarga } from "@/content/prensa";
 
 export const metadata: Metadata = metaPublica(
   "/en-los-medios",
-  "Regenta en los medios: lo que dice la prensa del software para droguerías",
-  "Notas de prensa sobre Regenta, el software de facturación electrónica DIAN, inventario por lote y alertas del INVIMA con inteligencia artificial para droguerías de Colombia.",
+  "Regenta en los medios: lo que dice la prensa de nosotros",
+  "Notas de prensa sobre Regenta, el software con IA para droguerías: facturación electrónica DIAN, inventario por lote y alertas del INVIMA.",
 );
 
 export default function EnLosMedios() {

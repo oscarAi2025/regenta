@@ -5,7 +5,9 @@ import { Isotipo } from "@/components/Marca";
 
 type Msg = { role: "user" | "assistant"; content: string; herramientas?: string[]; error?: boolean };
 const SUGERENCIAS = ["¿Qué debo pedir esta semana?", "¿Qué se me puede vencer antes de venderse?", "¿Cuánto vendí ayer y cómo me pagaron?", "¿Tengo algo con alerta del INVIMA?", "¿Qué días vendo más?"];
-const NOMBRES: Record<string, string> = { resumen_ventas: "ventas", buscar_producto: "productos", pedido_sugerido: "pedido sugerido", riesgo_vencimiento: "vencimientos", sin_rotacion: "rotación", alertas_invima: "alertas INVIMA", patron_semanal: "patrón semanal" };
+const NOMBRES: Record<string, string> = { resumen_ventas: "ventas", buscar_producto: "productos", pedido_sugerido: "pedido sugerido", riesgo_vencimiento: "vencimientos", sin_rotacion: "rotación", alertas_invima: "alertas INVIMA", patron_semanal: "patrón semanal", resumen_inventario: "inventario", costos_proveedores: "costos de proveedores", rentabilidad_productos: "rentabilidad" };
+/** Nombre legible de una consulta; si llega una herramienta nueva sin traducir, nunca se muestra su nombre interno. */
+const nombreConsulta = (h: string) => NOMBRES[h] ?? "tus datos";
 // En estas pantallas el botón flotante taparía las acciones de abajo: la IA se abre con Ctrl+K o desde el buscador.
 const SIN_BOTON = ["/caja", "/turno", "/productos/nuevo", "/productos/importar", "/inventario/recibir"];
 
@@ -79,7 +81,7 @@ export function Asistente({ activa }: { activa: boolean }) {
           const e = JSON.parse(l);
           if (e.t === "texto") { acumulado += e.d; poner({ content: acumulado }); }
           else if (e.t === "limpiar") { acumulado = ""; poner({ content: "" }); }
-          else if (e.t === "consulta") setConsultas((c) => [...c, NOMBRES[e.h] ?? e.h]);
+          else if (e.t === "consulta") setConsultas((c) => [...c, nombreConsulta(e.h)]);
           else if (e.t === "fin") poner(e.error ? { content: e.error, error: true } : { content: e.respuesta, herramientas: e.herramientas });
         }
       }
@@ -153,7 +155,7 @@ export function Asistente({ activa }: { activa: boolean }) {
               : (m.content || !pensando || i < msgs.length - 1) && (
                 <div key={i} className={`max-w-[95%] min-w-0 [overflow-wrap:anywhere] ${m.error ? "text-alerta" : ""}`}>
                   <Formato texto={m.content} />
-                  {m.herramientas && m.herramientas.length > 0 && <p className="mt-1 text-xs text-muted">Consultó: {[...new Set(m.herramientas)].map((h) => NOMBRES[h] ?? h).join(", ")}</p>}
+                  {m.herramientas && m.herramientas.length > 0 && <p className="mt-1 text-xs text-muted">Consultó: {[...new Set(m.herramientas)].map(nombreConsulta).join(", ")}</p>}
                 </div>
               ))}
             {pensando && !escribiendo && (

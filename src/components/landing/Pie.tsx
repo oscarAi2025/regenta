@@ -22,6 +22,7 @@ export function Pie() {
             <li><Link href="/contratar" className={ENLACE}>Contratar en línea</Link></li>
             <li><Link href="/privacidad" className={ENLACE}>Política de datos</Link></li>
             <li><Link href="/terminos" className={ENLACE}>Términos y condiciones</Link></li>
+            <li><Link href="/eliminar-cuenta" className={ENLACE}>Eliminar mi cuenta</Link></li>
             <li><Link href="/funciones/facturacion-electronica" className={ENLACE}>Facturación electrónica</Link></li>
             <li><Link href="/software" className={ENLACE}>Software para el sector farmacéutico</Link></li>
             <li><Link href="/software/facturacion-electronica-droguerias" className={ENLACE}>Facturación electrónica para droguerías</Link></li>

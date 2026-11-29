@@ -41,7 +41,7 @@ export function FormContratar({ plan: inicial, planes, activos, inicial: datos }
   }
 
   return (
-    <form onSubmit={pagar} className="tarjeta p-5 sm:p-8 grid gap-6" aria-label="Contratar Regenta">
+    <form onSubmit={pagar} className="tarjeta p-5 sm:p-8 grid gap-6 [&_input]:scroll-mb-44 [&_select]:scroll-mb-44 [&_textarea]:scroll-mb-44" aria-label="Contratar Regenta">
       <fieldset>
         <legend className="font-cond text-2xl" style={{ fontWeight: 700 }}>1. Tu plan</legend>
         <div className="mt-3 grid sm:grid-cols-2 gap-3" role="group" aria-label="Plan">
