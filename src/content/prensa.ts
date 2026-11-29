@@ -1,6 +1,7 @@
 /** Notas publicadas en medios sobre Regenta. Para añadir una nota nueva, agréguela arriba (la más reciente primero). */
 export type Nota = {
   medio: string;
+  pais: string;
   url: string;
   titulo: string;
   fecha: string; // AAAA-MM-DD, fecha de publicación del medio
@@ -12,7 +13,16 @@ export type Nota = {
 
 export const PRENSA: Nota[] = [
   {
+    medio: "Noticias de Panamá",
+    pais: "Panamá",
+    url: "https://noticiasdepanama.net/software-para-droguerias-con-inteligencia-artificial-la-herramienta-colombiana-que-vigila-vencimientos-facturas-y-pedidos/",
+    titulo: "Software para droguerías con inteligencia artificial: la herramienta colombiana que vigila vencimientos, facturas y pedidos",
+    fecha: "2026-11-29",
+    resumen: "El diario panameño presenta Regenta como ejemplo de cómo la inteligencia artificial llega al mostrador de la farmacia independiente en América Latina: caja, facturación electrónica, inventario por lote y un asistente que responde con los datos de cada droguería.",
+  },
+  {
     medio: "Ciudad Región",
+    pais: "Colombia",
     url: "https://ciudadregion.com/salud/medicamentos-vencidos-y-alertas-del-invima-asi-las-controla-un-nuevo-software-para-droguerias",
     titulo: "Medicamentos vencidos y alertas del INVIMA: así las controla un nuevo software para droguerías",
     fecha: "2026-11-28",
@@ -23,6 +33,7 @@ export const PRENSA: Nota[] = [
   },
   {
     medio: "El Pueblo",
+    pais: "Colombia",
     url: "https://elpueblo.com.co/software-ia-droguerias-dian/",
     titulo: "Una distribuidora del Tolima crea un software con inteligencia artificial para que las droguerías facturen ante la DIAN",
     fecha: "2026-11-27",

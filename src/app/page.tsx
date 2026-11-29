@@ -16,6 +16,7 @@ import { Cumplimiento } from "@/components/landing/Cumplimiento";
 import { Oferta } from "@/components/landing/Oferta";
 import { Cambiate } from "@/components/landing/Cambiate";
 import { Testimonios } from "@/components/landing/Testimonios";
+import { EnLosMedios } from "@/components/landing/EnLosMedios";
 import { BarraOferta } from "@/components/landing/BarraOferta";
 import { GARANTIA_DIAS } from "@/lib/oferta";
 import { GUIAS } from "@/content/guias";
@@ -97,6 +98,7 @@ export default function Portada() {
           </div>
         </section>
 
+        <EnLosMedios />
         <Cumplimiento />
         <Desfile />
 
