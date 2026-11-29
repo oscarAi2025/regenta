@@ -18,6 +18,7 @@ export function Pie() {
             <li><Link href="/funciones" className={ENLACE}>Funciones</Link></li>
             <li><Link href="/precios" className={ENLACE}>Tarifas y Plan Socio</Link></li>
             <li><Link href="/por-que-regenta" className={ENLACE}>Por qué Regenta</Link></li>
+            <li><Link href="/en-los-medios" className={ENLACE}>Regenta en los medios</Link></li>
             <li><Link href="/contratar" className={ENLACE}>Contratar en línea</Link></li>
             <li><Link href="/privacidad" className={ENLACE}>Política de datos</Link></li>
             <li><Link href="/terminos" className={ENLACE}>Términos y condiciones</Link></li>
