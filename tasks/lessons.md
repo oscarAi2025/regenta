@@ -432,3 +432,17 @@
 - En la ficha, las imágenes se suben a una biblioteca lateral: la primera va a la sección que abrió el panel; las demás
   pueden caer en otra sección (Foldable). Para añadir a «Phone screenshots»: Add assets de esa sección → en la biblioteca,
   flecha → «Add». Comprobar los contadores «n / 8» antes de guardar.
+
+## 01/12/2026 · «Va lentísimo» y «nadie compra»
+- Medición real en producción (desde España): función sin base ~0,33 s con picos de 0,7–1,4 s (arranque en frío) y cada
+  ida a la base ~10–15 ms. Una pantalla con 3 transacciones separadas paga 9 idas solo en begin/commit.
+- Regla: una pantalla = una transacción. La comprobación de sesión (cada petición) va en UNA consulta sin transacción; el
+  dato pequeño que ya trae la sesión (correo) no se vuelve a pedir.
+- Regla: antes de decir «la región es el problema», mirar Netlify → Functions → Region (ya estaba en GRU, igual que Supabase).
+- Conversión: 183 personas en 90 días, 8 probaron la demo y ninguna dejó un dato. Una demo sin captura de contacto es
+  tráfico perdido: se piden nombre, droguería y WhatsApp al entrar (con salida discreta) y el aviso llega al momento.
+- Antes de proponer una mejora de embudo, leer lo que ya existe (ModoDemo ya tenía ofertas tras la venta y al salir): no
+  vender como nuevo algo que ya está.
+- 01/12/2026 (día 1 del mes): en Ventas, «Hoy» y «Este mes» tienen las mismas fechas y se marcaba «Hoy» aunque el rango
+  por defecto es «Este mes». El rango elegido manda sobre la coincidencia de fechas. Las pruebas de fechas se rompen el
+  día 1: hay que pensar en ese día al escribir la lógica de rangos.

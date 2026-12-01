@@ -66,6 +66,7 @@ const R = [
   { m: "POST", p: "/api/restablecer", acceso: "publico", basura: true },
   { m: "POST", p: "/api/demo", acceso: "publico", basura: true },
   { m: "POST", p: "/api/web/evento", acceso: "publico", basura: true },
+  { m: "GET", p: "/api/calentar", acceso: "publico" },
   { m: "POST", p: "/api/demo/evento", acceso: "sesion", basura: true },
   { m: "POST", p: "/api/pagos", acceso: "publico", basura: true },
   { m: "GET", p: "/api/pagos/estado?ref=RG-X-1-ABCDEF12", acceso: "publico" },
@@ -266,6 +267,7 @@ const R = [
   { m: "PATCH", p: "/api/admin/pagos", acceso: "admin", basura: true },
   { m: "POST", p: "/api/admin/sistema", acceso: "admin", basura: true },
   { m: "PATCH", p: "/api/admin/solicitudes", acceso: "admin", basura: true },
+  { m: "GET", p: "/api/admin/solicitudes", acceso: "admin" },
   // Modo consulta (cuenta suspendida por impago): solo con la sesión de consulta; una sesión normal también recibe 401.
   { m: "GET", p: "/api/consulta/xml?desde=2026-01-01&hasta=2026-01-31", acceso: "sesion", espera: 401 },
   { m: "GET", p: "/api/consulta/copia", acceso: "sesion", espera: 401 },

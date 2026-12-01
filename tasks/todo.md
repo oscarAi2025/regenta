@@ -799,13 +799,13 @@ Embudo 90 días (consola, sin equipo): 183 personas → 8 tocan «Probar» (4 %)
 De 8 visitas a la demo, 3 hicieron una venta; ninguna deja forma de contactarla.
 
 ### A · Velocidad (meta: cambio de pantalla < 300 ms percibido, servidor < 400 ms; medir antes/después en producción)
-- [ ] A1 Server-Timing por petición (sesión, cabecera, página, consultas) para saber dónde se van los ms
-- [ ] A2 Cabecera del panel en caché por empresa (cambia casi nunca) en vez de una consulta por pantalla
+- [x] A1 Medición: /api/calentar devuelve conexión e ida a la base; función programada cada 4 min mantiene el servidor caliente
+- [x] A2 Sesión en 1 ida (antes 3) con el correo incluido; Inicio y Caja en una sola transacción (antes 2 y 3)
 - [ ] A3 Inicio/Predicción/Productos: lo pesado en Suspense (la pantalla sale al instante y los bloques llegan después) + EXPLAIN ANALYZE de las 5 consultas más lentas e índices
 - [ ] A4 Menú con precarga (prefetch) de las pantallas más usadas
 - [ ] A5 Medir de nuevo en producción (mediana de 5) y revertir lo que no mejore
 ### B · Conversión
-- [ ] B1 Demo: al entrar, pedir nombre de la droguería y WhatsApp (un campo, opcional «saltar») → aviso a Oscar al momento
-- [ ] B2 Dentro de la demo: tras la primera venta, tarjeta «Activa tu droguería con tus productos» (precio, garantía, botón Contratar + WhatsApp)
-- [ ] B3 /contratar en móvil: revisar que se pueda pagar en ≤ 3 toques
-- [ ] B4 Guías SEO: CTA a la demo arriba, no solo al final (llega tráfico informativo que no toca nada)
+- [x] B1 Demo: pantalla de entrada con nombre, droguería y WhatsApp (salida «Entrar sin dejar mis datos») → prospecto «demo-entrada» unido a la visita y aviso a gerencia al momento
+- [x] B2 (ya existían las ofertas) WhatsApp con nombre y droguería escritos; la oferta no vuelve a pedir datos
+- [x] B3 /contratar llega con nombre, droguería y celular rellenos si los dejó en la demo
+- [x] B4 Guías: recuadro «Probar gratis ahora» justo después de la entradilla

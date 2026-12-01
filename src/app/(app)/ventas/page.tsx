@@ -44,12 +44,13 @@ export default async function Ventas({ searchParams }: { searchParams: Promise<R
   // Compatibilidad: ?dia=AAAA-MM-DD (enlaces viejos) = ese día.
   let desde = valida(sp.desde) ? sp.desde! : valida(sp.dia) ? sp.dia! : "";
   let hasta = valida(sp.hasta) ? sp.hasta! : valida(sp.dia) ? sp.dia! : "";
-  const rango = R.find((r) => r[0] === sp.rango);
+  let rango = R.find((r) => r[0] === sp.rango);
   if (rango) { desde = rango[2]; hasta = rango[3]; }
-  if (!desde && !hasta) { desde = R[3][2]; hasta = R[3][3]; } // por defecto: este mes
+  if (!desde && !hasta) { rango = R[3]; desde = rango[2]; hasta = rango[3]; } // por defecto: este mes
   if (!desde) desde = hasta; if (!hasta) hasta = desde;
   if (desde > hasta) [desde, hasta] = [hasta, desde];
-  const activo = R.find((r) => r[2] === desde && r[3] === hasta)?.[0] ?? "";
+  // El rango elegido (o el de por defecto) manda: el día 1 «Hoy» y «Este mes» son las mismas fechas y antes se marcaba «Hoy».
+  const activo = rango && rango[2] === desde && rango[3] === hasta ? rango[0] : R.find((r) => r[2] === desde && r[3] === hasta)?.[0] ?? "";
   const q = (sp.q ?? "").replace(/\0/g, "").trim().slice(0, 80);
   const dian = ["pendiente", "rechazado"].includes(sp.dian ?? "") ? sp.dian! : null;
   const conAlegra = puede.verCostos(s.rol) && !dian && sp.origen !== "regenta";

@@ -65,6 +65,12 @@ export default async function PaginaGuia({ params }: { params: Promise<{ slug: s
         <h1 className="font-cond text-[38px] sm:text-[54px] leading-[1] tracking-[-0.01em] mt-3" style={{ fontWeight: 700 }}>{g.h1}</h1>
         <p className="mt-3 text-sm text-muted">Actualizada el {fecha(g.actualizada)} · Farmagenéricos Colombia</p>
         <p className="mt-6 text-xl leading-relaxed">{g.entradilla}</p>
+        {/* Arriba, no solo a mitad de la guía (01/12/2026): la mayoría de quien llega por una guía no baja hasta el final. */}
+        <aside className="mt-6 rounded-2xl fondo-hero text-white p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center gap-3">
+          <p className="min-w-0 text-[16px] leading-snug"><b className="font-cond text-[21px] block leading-tight" style={{ fontWeight: 700 }}>¿Tienes droguería? Regenta hace esto por ti.</b>
+            <span className="text-white/80">Factura DIAN, vencimientos por lote e INVIMA en un solo programa. Pruébalo gratis, sin tarjeta.</span></p>
+          <BotonDemo texto="Probar gratis ahora" className="btn-cta h-12 px-5 shrink-0" />
+        </aside>
         <article className="mt-8 grid gap-8 text-[17px] leading-relaxed">
           {g.bloques.map((b, i) => (
             <section key={b.h2}>

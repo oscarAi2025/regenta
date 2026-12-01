@@ -109,8 +109,9 @@ async function entrar(ctx, quien) {
   ok((await p.request.get(B + "/demo")).ok() && !((await p.request.get(B + "/demo")).headers()["set-cookie"] ?? "").includes("regenta_sesion"), "un GET a /demo nunca crea sesión");
   await p.goto(B + "/");
   await p.getByRole("button", { name: /Probar la demo/ }).first().click();
-  await p.waitForURL(/\/inicio/);
-  ok(true, "«Probar la demo» entra en un clic al inicio del dueño");
+  ok(await p.getByRole("dialog").getByLabel("Tu WhatsApp").isVisible(), "«Probar la demo» pide los datos antes de entrar");
+  await Promise.all([p.waitForURL(/\/inicio/), p.getByRole("dialog").getByRole("button", { name: "Entrar sin dejar mis datos" }).click()]);
+  ok(true, "se puede entrar a la demo sin dejar datos");
   ok(errs.length === 0, "guías y demo sin errores de JavaScript", errs.join(" | "));
   await ctx.close();
 }

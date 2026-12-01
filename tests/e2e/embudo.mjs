@@ -25,7 +25,9 @@ for (const [nombre, vp] of [["escritorio", { width: 1440, height: 900 }], ["celu
 
   // Entrar a la demo
   await p.getByRole("button", { name: "Probar gratis ahora" }).first().click();
-  await p.waitForURL(/\/inicio/);
+  await p.getByRole("dialog").getByRole("heading", { name: /Entra ya/ }).waitFor();
+  await p.screenshot({ path: `${OUT}/entrada-demo-${nombre}.png` });
+  await Promise.all([p.waitForURL(/\/inicio/), p.getByRole("dialog").getByRole("button", { name: "Entrar sin dejar mis datos" }).click()]);
   const barra = p.getByRole("region", { name: "Estás en la demo" });
   ok(await barra.isVisible(), `${nombre}: la demo muestra la barra de la oferta`);
   ok(await barra.getByRole("link", { name: "Contratar ahora" }).isVisible(), `${nombre}: la barra tiene «Contratar ahora»`);

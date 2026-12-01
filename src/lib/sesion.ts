@@ -2,14 +2,16 @@ import "server-only";
 import { cookies } from "next/headers";
 import { SignJWT, jwtVerify } from "jose";
 import { cache } from "react";
-import { sinRLS } from "./db";
+import { pool, sinRLS } from "./db";
 
 // Sesión firmada en cookie (httpOnly). En producción el usuario entrará con Supabase Auth y aquí se verificará su JWT;
 // mientras tanto existe el acceso de demostración con los usuarios sembrados (solo si REGENTA_DEMO=1 o en desarrollo).
 export type Sesion = { uid: string; empresa: string; nombre: string; rol: Rol; soporte?: string;
   /** Sesión de consulta: la droguería está suspendida por falta de pago. Solo sirve para /cuenta-suspendida (renovar y
    *  descargar sus documentos); leerSesion la rechaza, así que ninguna otra pantalla ni API la acepta. */
-  consulta?: true };
+  consulta?: true;
+  /** Correo de acceso (lo trae la comprobación de cada petición; sirve para el saludo personal sin otra consulta). */
+  email?: string };
 export type Rol = "dueno" | "admin" | "cajero" | "bodeguero" | "vendedor";
 
 const COOKIE = "regenta_sesion";
@@ -44,14 +46,16 @@ export const leerSesion = cache(async (): Promise<Sesion | null> => {
   const uid = String(payload.uid), empresa = String(payload.empresa), soporte = payload.soporte ? String(payload.soporte) : undefined;
   if (payload.consulta) return null; // la sesión de consulta (cuenta suspendida) no entra a la app
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(uid) || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(empresa)) return null;
-  const f = (await sinRLS((c) => c.query(
-    `select m.rol, e.estado, cu.activa, coalesce(cu.version_sesion, 0) v,
+  // Una sola ida a la base (sin transacción): esta comprobación corre en CADA petición del panel y, con la base al otro
+  // lado de la red, begin + consulta + commit eran tres idas (01/12/2026, «va muy lento»).
+  const f = (await pool.query(
+    `select m.rol, e.estado, cu.activa, coalesce(cu.version_sesion, 0) v, lower(cu.email) email,
             ($3::uuid is null or exists (select 1 from superadmins s join cuentas a on a.id = s.user_id where s.user_id = $3::uuid and a.activa)) soporte_ok,
             ($4::text is not null and exists (select 1 from sesiones_cerradas x where x.jti = $4::text)) cerrada
      from miembros m join empresas e on e.id = m.empresa_id left join cuentas cu on cu.id = m.user_id
-     where m.empresa_id = $1 and m.user_id = $2 and m.activo`, [empresa, uid, soporte ?? null, payload.jti ?? null]))).rows[0];
+     where m.empresa_id = $1 and m.user_id = $2 and m.activo`, [empresa, uid, soporte ?? null, payload.jti ?? null])).rows[0];
   if (!f || f.estado !== "activa" || f.activa === false || !f.soporte_ok || f.cerrada || f.v !== Number(payload.v ?? 0)) return null;
-  return { uid, empresa, nombre: String(payload.nombre), rol: f.rol as Rol, soporte };
+  return { uid, empresa, nombre: String(payload.nombre), rol: f.rol as Rol, soporte, email: f.email ?? undefined };
 });
 
 /** Roles que entran en modo consulta cuando la droguería está suspendida por falta de pago. */

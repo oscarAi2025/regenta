@@ -18,7 +18,7 @@ export function marcarInterno(si: boolean) {
 }
 const esInterno = () => { try { return /(?:^|;\s*)regenta_interno=1/.test(document.cookie); } catch { return false; } };
 
-function enviar(tipo: string, detalle?: string) {
+export function enviar(tipo: string, detalle?: string) {
   if (esInterno()) return;
   try {
     const cuerpo = JSON.stringify({ v: visitante(), tipo, ruta: location.pathname, detalle: detalle?.replace(/\s+/g, " ").trim().slice(0, 120) || null });
