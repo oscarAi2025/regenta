@@ -37,7 +37,8 @@ try {
   // «Probar» entra a la demo y se registra antes de salir de la web
   const p2 = await ctx.newPage();
   await p2.goto(B + "/"); await p2.waitForLoadState("networkidle");
-  await Promise.all([p2.waitForURL(/\/inicio/), p2.getByRole("button", { name: "Probar gratis ahora" }).first().click()]);
+  await p2.getByRole("button", { name: "Probar gratis ahora" }).first().click();
+  await Promise.all([p2.waitForURL(/\/inicio/), p2.getByRole("dialog").getByRole("button", { name: "Entrar sin dejar mis datos" }).click()]);
   ev = await eventos(v, 6);
   ok(ev.some((x) => x.tipo === "demo" && /Probar gratis ahora/.test(x.detalle ?? "")), "clic a «Probar gratis ahora» antes de entrar a la demo");
   // Dentro de la app no se mide con esto

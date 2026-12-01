@@ -15,9 +15,11 @@ export default async function PaginaCaja() {
   if (!s) redirect("/entrar");
   if (!puede.vender(s.rol)) redirect(puedePedidos.armar(s.rol) ? "/pedidos?aviso=permiso" : "/inventario?aviso=permiso"); // el vendedor arma pedidos, no cobra
   // Droguería interna (sin DIAN): no hay caja, hay entregas.
-  if ((await comoUsuario(s, (c) => modoDe(c, s.empresa))) === "interno") redirect("/entregas");
   const elegida = await cajaElegida();
-  const { e, cajas, actual } = await comoUsuario(s, async (c) => ({
+  // Una sola transacción (antes eran tres: modo, datos y turno; cada una con su begin/commit en la base remota).
+  const datos = await comoUsuario(s, async (c) => {
+    if ((await modoDe(c, s.empresa)) === "interno") return null;
+    const r = {
     e: (await c.query(`select coalesce(e.nombre_comercial, e.razon_social) n, e.factura_formato, e.formula_vigencia_dias, e.formula_exige_datos, e.responsable_iva, e.descuento_max_cajero::float, tope_pos()::float tope_pos,
       not e.demo and not exists (select 1 from resoluciones_dian r where r.empresa_id = e.id and r.activa and r.tipo in ('pos', 'factura') and not r.pruebas) sin_habilitar,
       not e.demo and exists (select 1 from resoluciones_dian r where r.empresa_id = e.id and r.activa and r.tipo = 'factura' and not r.pruebas)
@@ -25,9 +27,13 @@ export default async function PaginaCaja() {
     from empresas e where e.id = $1`, [s.empresa])).rows[0],
     cajas: (await c.query(`select id, nombre from cajas where empresa_id = $1 and activa order by nombre`, [s.empresa])).rows as { id: string; nombre: string }[],
     actual: (await puestoDeTrabajo(c, s.empresa, elegida)).caja_id,
-  }));
-  // Sin turno abierto en esta caja (cuando la droguería no lo exige): se vende, pero el efectivo no entra en ningún cierre.
-  const sinTurno = await comoUsuario(s, async (c) => !(await c.query(`select 1 from turnos where caja_id = $1 and estado = 'abierto'`, [actual])).rowCount);
+    };
+    // Sin turno abierto en esta caja (cuando la droguería no lo exige): se vende, pero el efectivo no entra en ningún cierre.
+    return { ...r, sinTurno: !(await c.query(`select 1 from turnos where caja_id = $1 and estado = 'abierto'`, [r.actual])).rowCount };
+  });
+  // Droguería interna (sin DIAN): no hay caja, hay entregas.
+  if (!datos) redirect("/entregas");
+  const { e, cajas, actual, sinTurno } = datos;
   return (
     <main>
       <h1 className="sr-only">Caja</h1>

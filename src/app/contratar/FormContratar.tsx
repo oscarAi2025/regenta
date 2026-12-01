@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { pesos } from "@/lib/formato";
 
 type PlanVenta = { id: "esencial" | "pro"; nombre: string; precio: number; para: string };
@@ -13,6 +13,11 @@ export function FormContratar({ plan: inicial, planes, activos, inicial: datos }
   const [periodo, setPeriodo] = useState<"mes" | "anio">("mes");
   const [proveedor, setProveedor] = useState<"qr" | "wompi" | "stripe">(activos.stripe ? "stripe" : activos.qr ? "qr" : "wompi") // la tarjeta primero: se renueva sola cada mes;
   const [f, setF] = useState({ nombre: datos?.nombre ?? "", empresa: datos?.empresa ?? "", nit: datos?.nit ?? "", email: datos?.email ?? "", telefono: datos?.telefono ?? "", acepta: false });
+  // Quien dejó sus datos al entrar a la demo no los escribe otra vez: nombre, droguería y celular llegan rellenos.
+  useEffect(() => {
+    if (datos) return;
+    try { const j = JSON.parse(sessionStorage.getItem("regenta_demo_datos") ?? "null"); if (j?.drogueria) setF((x) => ({ ...x, nombre: x.nombre || j.nombre || "", empresa: x.empresa || j.drogueria, telefono: x.telefono || j.telefono || "" })); } catch {}
+  }, [datos]);
   const [error, setError] = useState("");
   // Campo del error (para llevar a la persona hasta él: en el celular el mensaje quedaba debajo de la barra fija).
   const [campoMal, setCampoMal] = useState<string | null>(null);

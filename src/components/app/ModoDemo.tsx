@@ -95,7 +95,10 @@ export function ModoDemo({ rol, precio, garantia }: { rol: string; precio: numbe
   useEffect(() => { if (!aviso) return; const t = setTimeout(() => setAviso(null), 9000); return () => clearTimeout(t); }, [aviso]);
   useEffect(() => { const d = dialogo.current; if (!d) return; if (oferta && !d.open) d.showModal(); if (!oferta && d.open) d.close(); }, [oferta]);
 
-  const msjWa = wa("Hola, probé la demo de Regenta y quiero ponerlo en mi droguería.");
+  // Si dejó sus datos al entrar (pantalla de entrada), el WhatsApp ya va escrito con su droguería y no se le piden otra vez.
+  const [datos, setDatos] = useState<{ drogueria: string; nombre?: string } | null>(null);
+  useEffect(() => { try { const j = JSON.parse(sessionStorage.getItem("regenta_demo_datos") ?? "null"); if (j?.drogueria) setDatos(j); } catch {} }, []);
+  const msjWa = wa(datos ? `Hola, soy ${datos.nombre || "de"} ${datos.nombre ? "de " : ""}${datos.drogueria}. Probé la demo de Regenta y quiero activarlo en mi droguería. ¿Me ayudan a cargar mis productos?` : "Hola, probé la demo de Regenta y quiero activarlo en mi droguería. ¿Me ayudan a cargar mis productos?");
   const o = oferta ? OFERTAS[oferta] : null;
 
   return (
@@ -174,7 +177,7 @@ export function ModoDemo({ rol, precio, garantia }: { rol: string; precio: numbe
               <Link href={`/contratar?plan=pro&origen=demo-${oferta}`} className="btn-cta h-14 text-lg">Contratar ahora</Link>
               <a href={msjWa} className="btn-vidrio h-14">Hablar por WhatsApp</a>
             </div>
-            <DatosContacto />
+            {datos ? <p className="mt-4 rounded-xl bg-white/10 p-3 text-center text-[15px]">Ya tenemos tus datos, {datos.nombre?.split(" ")[0] || "listo"}: te escribimos al WhatsApp para dejar <b>{datos.drogueria}</b> facturando esta semana.</p> : <DatosContacto />}
             <form method="dialog" className="mt-4 text-center"><button className="text-white/65 hover:text-white underline underline-offset-4">Seguir probando la demo</button></form>
           </div>
         )}

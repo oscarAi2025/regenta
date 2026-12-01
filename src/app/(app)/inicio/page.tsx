@@ -21,9 +21,10 @@ const corto = (n: number) => (n >= 1e6 ? `$${(n / 1e6).toLocaleString("es-CO", {
 export default async function Inicio() {
   const s = await leerSesion();
   if (!s) redirect("/entrar");
-  if ((await comoUsuario(s, (c) => modoDe(c, s.empresa))) === "interno") return <InicioInterno s={s} />;
   const costos = puede.verCostos(s.rol);
+  // Una sola transacción para toda la pantalla (antes, el modo iba en otra: tres idas más a la base en cada carga).
   const d = await comoUsuario(s, async (c) => {
+    if ((await modoDe(c, s.empresa)) === "interno") return null;
     const hoy = (await c.query(`
       select count(*)::int ventas, coalesce(sum(total), 0)::float
                - coalesce((select sum(d.total) from devoluciones d where d.empresa_id = $1 and d.creado >= date_trunc('day', now() at time zone 'America/Bogota') at time zone 'America/Bogota'), 0)::float total,
@@ -79,11 +80,12 @@ export default async function Inicio() {
       from empresas e where e.id = $1`, [s.empresa])).rows[0] : null;
     return { hoy, medios, semana, margen, alertas, ultimas, pred, invima, hoyPatron, pasos };
   });
+  if (!d) return <InicioInterno s={s} />;
   const max = Math.max(1, ...d.semana.map((x) => x.total));
   const hora = Number(new Date().toLocaleString("en-US", { timeZone: "America/Bogota", hour: "numeric", hour12: false }));
   const saludo = hora < 5 ? "Buenas noches" : hora < 12 ? "Buenos días" : hora < 19 ? "Buenas tardes" : "Buenas noches";
   const ganancia = d.margen ? d.margen.utilidad_bruta : null;
-  const personal = await saludoPersonal(s.uid);
+  const personal = saludoPersonal(s.email);
 
   return (
     <main className="p-4 sm:p-6 grid grid-cols-[minmax(0,1fr)] gap-5">

@@ -33,7 +33,7 @@ export async function InicioInterno({ s }: { s: Sesion }) {
   });
   const hora = Number(new Date().toLocaleString("en-US", { timeZone: "America/Bogota", hour: "numeric", hour12: false }));
   const saludo = hora < 5 ? "Buenas noches" : hora < 12 ? "Buenos días" : hora < 19 ? "Buenas tardes" : "Buenas noches";
-  const personal = await saludoPersonal(s.uid);
+  const personal = saludoPersonal(s.email);
   const p = d.pasos;
   return (
     <main className="p-4 sm:p-6 grid grid-cols-[minmax(0,1fr)] gap-5">
