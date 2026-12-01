@@ -21,7 +21,8 @@ export async function GET(req: Request) {
         `select p.id, p.nombre, p.laboratorio, p.ean, p.iva::float, p.unidades_por_caja, p.precio_caja::float, p.precio_unidad::float,
                 p.stock_minimo, st.unidades::int, st.proximo_vence::text, false as exacto, p.requiere_formula, p.control_especial, ${U} ubicacion
          from productos p
-         join lateral (select sum(unidades) unidades, min(vence) filter (where unidades > 0) proximo_vence from v_stock_vigente where producto_id = p.id) st on true
+         join (select producto_id, sum(unidades) unidades, min(vence) filter (where unidades > 0) proximo_vence
+               from v_stock_vigente where empresa_id = $1 group by producto_id) st on st.producto_id = p.id
          where p.empresa_id = $1 and p.activo and st.unidades > 0 and st.proximo_vence <= current_date + 60
          order by st.proximo_vence, p.nombre limit 8`, [s.empresa])).rows; });
       return NextResponse.json({ productos });
@@ -33,9 +34,13 @@ export async function GET(req: Request) {
       const productos = await comoUsuario(s, async (c) => { const U = await ubicacionSql(c); return (await c.query(
         `select p.id, p.nombre, p.laboratorio, p.ean, p.iva::float, p.unidades_por_caja, p.precio_caja::float, p.precio_unidad::float,
                 p.stock_minimo, coalesce(st.unidades, 0)::int unidades, st.proximo_vence::text, false as exacto, p.requiere_formula, p.control_especial, ${U} ubicacion,
-                coalesce((select array_agg(pc.codigo order by pc.codigo) from producto_codigos pc where pc.producto_id = p.id), '{}') codigos
+                coalesce(cod.codigos, '{}') codigos
          from productos p
-         left join lateral (select sum(unidades) unidades, min(vence) filter (where unidades > 0) proximo_vence from v_stock_vigente where producto_id = p.id) st on true
+         -- Existencias y códigos en UNA pasada por empresa (01/12/2026: con una subconsulta por producto, el catálogo de
+         -- una droguería grande tardaba 5,3 s en producción y frenaba la caja).
+         left join (select producto_id, sum(unidades) unidades, min(vence) filter (where unidades > 0) proximo_vence
+                    from v_stock_vigente where empresa_id = $1 group by producto_id) st on st.producto_id = p.id
+         left join (select producto_id, array_agg(codigo order by codigo) codigos from producto_codigos where empresa_id = $1 group by producto_id) cod on cod.producto_id = p.id
          where p.empresa_id = $1 and p.activo order by p.nombre limit 20000`, [s.empresa])).rows; });
       return NextResponse.json({ empresa: s.empresa, productos }, { headers: { "cache-control": "no-store" } });
     } catch (e) { const { status, error } = mensajeError(e); return NextResponse.json({ error }, { status }); }
