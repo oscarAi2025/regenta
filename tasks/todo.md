@@ -809,3 +809,10 @@ De 8 visitas a la demo, 3 hicieron una venta; ninguna deja forma de contactarla.
 - [x] B2 (ya existían las ofertas) WhatsApp con nombre y droguería escritos; la oferta no vuelve a pedir datos
 - [x] B3 /contratar llega con nombre, droguería y celular rellenos si los dejó en la demo
 - [x] B4 Guías: recuadro «Probar gratis ahora» justo después de la entradilla
+
+## 01/12/2026 · Facturas de proveedor «duplicadas» (Carlos)
+- [x] Regla única (src/lib/factura-repetida.ts + migración 060): mismo CUFE, o mismo número sin fecha/CUFE distintos
+- [x] Foto: número de resolución o solo prefijo → se pide escribirlo; prompt de la IA aclarado
+- [x] «Adjuntar este archivo a la compra N.º X» cuando sí está registrada
+- [x] Pruebas: npm test 119+75, compras-factura 82, compras 125, compra-adjunto 25, endpoints 2.821, auditoría 13
+- [ ] Oscar pega db/produccion/bloque11-060.sql en Supabase (hasta entonces la base sigue bloqueando el mismo número con otra fecha)

@@ -167,6 +167,20 @@ const XML1 = Buffer.from(factura(`FP-${R}`));
   const XML2 = Buffer.from(factura(`FP-${R}-2`).replace(`${"c".repeat(40)}${R}`, `${"d".repeat(40)}${R}`));
   const r3 = await leer(p, "otra.xml", "application/xml", XML2);
   ok(r3.status === 200 && !r3.j.duplicada && r3.j.proveedor?.nit === NIT_PROV, "factura nueva del mismo proveedor: lo reconoce por NIT");
+  // 01/12/2026 (Carlos: «daban duplicadas»): mismo número pero otra fecha y otro CUFE = otra factura (proveedor que reinicia
+  // la numeración, o foto que leyó un número equivocado). No se avisa como repetida ni se bloquea al guardar.
+  const otraFecha = Buffer.from(factura(`FP-${R}`).replace("<cbc:IssueDate>2026-11-04", "<cbc:IssueDate>2026-11-20").replace(`${"c".repeat(40)}${R}`, `${"e".repeat(40)}${R}`));
+  const r4 = await leer(p, "otra-fecha.xml", "application/xml", otraFecha);
+  ok(r4.status === 200 && !r4.j.duplicada && !r4.j.avisos.some((a) => /ya está registrada/.test(a)), "mismo número, otra fecha y otro CUFE: NO sale como repetida", JSON.stringify(r4.j.duplicada));
+  const provId = (await q1(`select proveedor_id from compras where id = $1`, [c?.id])).proveedor_id;
+  const guardarOtra = await p.evaluate(async ([prov, n, pid]) => { const r = await fetch("/api/compras", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ idem_key: crypto.randomUUID(), proveedor_id: prov, numero_factura: n, fecha_factura: "2026-11-20",
+    lineas: [{ producto_id: pid, lote: "OTRAF1", vence: "2029-01-31", unidades: 1, bonificadas: 0, costo: 1000, costo_por: "unidad", descuento_pct: 0, iva_pct: 0 }] }) }); return { s: r.status, e: (await r.json()).error }; },
+    [provId, `FP-${R}`, P1.id]);
+  ok(guardarOtra.s === 201, "mismo número con otra fecha: se puede guardar (es otra factura)", `${guardarOtra.s} ${guardarOtra.e}`);
+  const tercera = await p.evaluate(async ([prov, n, pid]) => { const r = await fetch("/api/compras", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ idem_key: crypto.randomUUID(), proveedor_id: prov, numero_factura: n, fecha_factura: "2026-11-20",
+    lineas: [{ producto_id: pid, lote: "OTRAF2", vence: "2029-01-31", unidades: 1, bonificadas: 0, costo: 1000, costo_por: "unidad", descuento_pct: 0, iva_pct: 0 }] }) }); return { s: r.status, e: (await r.json()).error }; },
+    [provId, `FP ${R}`, P1.id]);
+  ok(tercera.s === 409 && /ya está registrada/.test(tercera.e ?? ""), "y esa misma (número y fecha) no entra dos veces", `${tercera.s} ${tercera.e}`);
 
   // Nota crédito real de un proveedor: no carga inventario.
   const antes = Number((await q1(`select count(*) n from compras where empresa_id = $1`, [DEMO.id])).n);

@@ -17,7 +17,7 @@ const HERRAMIENTA = {
     properties: {
       es_factura: { type: "boolean", description: "true si la imagen es una factura, remisión, tiquete o nota de un proveedor con productos" },
       tipo: { type: "string", enum: ["factura", "nota_credito", "nota_debito"] },
-      numero: { type: "string", description: "Número del documento con su prefijo, p. ej. FE-1234 o POSF1003" },
+      numero: { type: "string", description: "Número de ESTA factura con su prefijo, p. ej. FE-1234 o POSF1003 (el que va junto a «Factura electrónica de venta N.º»). No es el número de la resolución DIAN (18764…), ni el NIT, ni el del pedido o la remisión. Vacío si no se lee" },
       fecha: { type: "string", description: "Fecha de expedición en AAAA-MM-DD" },
       vence_pago: { type: ["string", "null"], description: "Fecha de vencimiento del pago en AAAA-MM-DD, si aparece" },
       cufe: { type: ["string", "null"], description: "CUFE o CUDE completo si aparece escrito" },

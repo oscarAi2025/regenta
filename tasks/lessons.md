@@ -446,3 +446,8 @@
 - 01/12/2026 (día 1 del mes): en Ventas, «Hoy» y «Este mes» tienen las mismas fechas y se marcaba «Hoy» aunque el rango
   por defecto es «Este mes». El rango elegido manda sobre la coincidencia de fechas. Las pruebas de fechas se rompen el
   día 1: hay que pensar en ese día al escribir la lógica de rangos.
+
+## 01/12/2026 · Factura del proveedor «duplicada» que no lo era (Carlos)
+- El número solo no identifica una factura: la identidad es el CUFE; el número cuenta únicamente si la fecha y el CUFE no lo contradicen.
+- Lo que lee la IA de una foto se valida antes de usarlo como clave (número con cifras, no la resolución DIAN 18764…).
+- Un aviso de bloqueo siempre ofrece la salida (aquí: adjuntar el archivo a la compra que ya existe).

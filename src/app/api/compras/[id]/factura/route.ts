@@ -40,6 +40,25 @@ export const POST = conSesion(async (s, req, ctx) => {
   if (!puedeCompras.ver(s.rol)) return json({ error: "La factura la adjuntan el dueño, el administrador o la bodega" }, 403);
   const { id } = await ctx.params;
   if (!esUuid(id)) return json({ error: "Compra no válida" }, 400);
+  // La factura recién leída en «Nueva compra» resultó ya registrada: su archivo (ya guardado) se adjunta a esa compra.
+  if ((req.headers.get("content-type") ?? "").includes("application/json")) {
+    const cuerpo = (await req.json().catch(() => null)) as { archivo_id?: unknown } | null;
+    const archivo = String(cuerpo?.archivo_id ?? "");
+    if (!esUuid(archivo)) return json({ error: "Archivo no válido" }, 400);
+    const r = await comoUsuario(s, async (c) => {
+      const k = (await c.query(`select estado from compras where id = $1 and empresa_id = $2`, [id, s.empresa])).rows[0] as { estado: string } | undefined;
+      if (!k || k.estado === "anulada") return { error: "Esa compra no existe o está anulada", status: 404 };
+      const a = (await c.query(`select compra_id from compra_archivos where id = $1 and empresa_id = $2`, [archivo, s.empresa])).rows[0] as { compra_id: string | null } | undefined;
+      if (!a) return { error: "Ese archivo no está en tu droguería", status: 404 };
+      if (a.compra_id && a.compra_id !== id) return { error: "Ese archivo ya está adjunto a otra compra", status: 409 };
+      await c.query(`select vincular_archivo_compra($1, $2, $3)`, [s.empresa, archivo, id]);
+      return { ok: true };
+    });
+    if ("error" in r) return json({ error: r.error }, r.status);
+    await sinRLS((c) => c.query(`insert into auditoria (empresa_id, usuario_id, accion, entidad, entidad_id, datos) values ($1, $2, 'adjuntar_factura', 'compras', $3, $4)`,
+      [s.empresa, s.uid, id, JSON.stringify({ archivo })]));
+    return json({ ok: true, mensaje: "Factura adjunta a la compra" }, 201);
+  }
   const form = await req.formData().catch(() => null);
   const f = form?.get("archivo");
   if (!(f instanceof File) || !f.size) return json({ error: "Elige el archivo de la factura" }, 400);

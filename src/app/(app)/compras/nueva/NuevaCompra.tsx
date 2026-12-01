@@ -42,6 +42,7 @@ export function NuevaCompra({ dinero, proveedores: iniciales, hoy }: { dinero: b
   const [avisos, setAvisos] = useState<string[]>([]);
   const [duplicada, setDuplicada] = useState<{ id: string; numero: number } | null>(null);
   const [sinVenceOk, setSinVenceOk] = useState(false);
+  const [adjunta, setAdjunta] = useState<"" | "enviando" | "hecho" | string>("");
   const [porEmparejar, setPorEmparejarEstado] = useState<PorEmparejar[]>([]);
   // Copia viva para las acciones asíncronas (crear productos en lote) sin leer un estado viejo.
   const pendientes = useRef<PorEmparejar[]>([]);
@@ -112,7 +113,7 @@ export function NuevaCompra({ dinero, proveedores: iniciales, hoy }: { dinero: b
       if (d.vence_pago && d.vence_pago > (d.fecha ?? hoy)) { setCondicion("credito"); setVence(d.vence_pago); }
       setPapel(d.totales.total !== null ? coma(Math.round((d.totales.total - valorCargos) * 100) / 100) : "");
     }
-    setCufe(d.cufe ?? ""); setArchivoId(r.archivo_id); setDuplicada(r.duplicada);
+    setCufe(d.cufe ?? ""); setArchivoId(r.archivo_id); setDuplicada(r.duplicada); setAdjunta("");
     const mercancia = d.lineas.filter((l) => !l.cargo);
     const listas = mercancia.filter((l) => l.producto).map((l) => desdeFactura(l, l.producto as Prod));
     setLineas(listas);
@@ -186,6 +187,14 @@ export function NuevaCompra({ dinero, proveedores: iniciales, hoy }: { dinero: b
   // Menos de un peso: el proveedor redondea cada línea al peso; no es una diferencia que haya que revisar.
   const redondeo = diferencia !== null && diferencia !== 0 && Math.abs(diferencia) < 1;
 
+  async function adjuntarAExistente() {
+    if (!duplicada || !archivoId) return;
+    setAdjunta("enviando");
+    const r = await fetch(`/api/compras/${duplicada.id}/factura`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ archivo_id: archivoId }) }).catch(() => null);
+    const j = r ? await r.json().catch(() => ({})) : {};
+    setAdjunta(r?.ok ? "hecho" : (j as { error?: string }).error ?? "No se pudo adjuntar: revisa la conexión e inténtalo otra vez");
+  }
+
   async function guardar() {
     setError("");
     if (!proveedor.trim()) { setError("Elige o escribe el proveedor."); document.getElementById("proveedor")?.focus(); return; }
@@ -230,7 +239,7 @@ export function NuevaCompra({ dinero, proveedores: iniciales, hoy }: { dinero: b
     if (!r.ok) { setError(j.error ?? "No se pudo guardar la compra"); return; }
     setHecho({ id: j.id, numero: j.numero, estado: j.estado, total: Number(j.total), unidades: unidadesTotal, diferencia: j.diferencia === null || j.diferencia === undefined ? null : Number(j.diferencia), pagada: !!j.pago });
     if (!elegido && j.detalle?.compra) setProveedores((ps) => [...ps, { id: j.detalle.compra.proveedor_id, nombre: j.detalle.compra.proveedor, nit: j.detalle.compra.proveedor_nit, plazo_dias: null }]);
-    setLineas([]); setFactura(""); setPapel(""); setNit(""); setPagada(false); setCufe(""); setArchivoId(null); setAvisos([]); setDuplicada(null); setSinVenceOk(false); setPorEmparejar([]); setCargos([]); idem.current = crypto.randomUUID();
+    setLineas([]); setFactura(""); setPapel(""); setNit(""); setPagada(false); setCufe(""); setArchivoId(null); setAvisos([]); setDuplicada(null); setAdjunta(""); setSinVenceOk(false); setPorEmparejar([]); setCargos([]); idem.current = crypto.randomUUID();
     window.scrollTo({ top: 0 });
     buscar.current?.focus();
   }
@@ -253,7 +262,17 @@ export function NuevaCompra({ dinero, proveedores: iniciales, hoy }: { dinero: b
       {duplicada && (
         <div role="alert" className="rounded-xl border-2 border-alerta bg-alerta-soft text-alerta px-4 py-3 grid gap-1">
           <p className="font-semibold">Esta factura ya está registrada (compra N.º {duplicada.numero}): si la guardas otra vez, el inventario se duplica.</p>
-          <a href={`/compras/${duplicada.id}`} className="font-semibold underline">Ver la compra N.º {duplicada.numero}</a>
+          <p className="text-sm text-ink">No hace falta registrarla otra vez. Si la cargaste para tener el archivo, adjúntalo a esa compra.</p>
+          <div className="flex flex-wrap items-center gap-3 mt-1">
+            {archivoId && adjunta !== "hecho" && (
+              <button type="button" className="btn-primario" disabled={adjunta === "enviando"} onClick={adjuntarAExistente}>
+                {adjunta === "enviando" ? "Adjuntando…" : `Adjuntar este archivo a la compra N.º ${duplicada.numero}`}
+              </button>
+            )}
+            <a href={`/compras/${duplicada.id}`} className="font-semibold underline">Ver la compra N.º {duplicada.numero}</a>
+          </div>
+          {adjunta === "hecho" && <p role="status" className="text-sm font-semibold text-cruz">Listo: el archivo quedó adjunto a la compra N.º {duplicada.numero}. El inventario no cambió.</p>}
+          {adjunta && adjunta !== "hecho" && adjunta !== "enviando" && <p className="text-sm">{adjunta}</p>}
         </div>
       )}
       {avisos.length > 0 && (

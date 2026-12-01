@@ -5,6 +5,7 @@ import { puedeCompras } from "@/lib/compras";
 import { MAX_ARCHIVO as MAX, tipoArchivo } from "@/lib/compra-archivo";
 import { aplicarLotes, leerArchivoXml, pdfDelZip, type DocumentoLeido } from "@/lib/factura-proveedor";
 import { emparejar, proveedorDeFactura } from "@/lib/factura-proveedor-servidor";
+import { facturaYaRegistrada, numeroConfiable } from "@/lib/factura-repetida";
 import { iaActiva, mensajeError as mensajeIA } from "@/lib/ia/claude";
 import { leerFacturaConIA, leerLotesDelPdf, NoEsFactura } from "@/lib/ia/factura";
 
@@ -50,6 +51,8 @@ export const POST = conSesion(async (s, req) => {
   }
   const doc = docs.find((d) => d.tipo === "factura") ?? docs[0];
   const avisos: string[] = [];
+  // Una foto puede leer el número de la resolución DIAN o solo el prefijo: ese número no sirve; se deja para escribirlo.
+  if (tipo !== "application/zip" && tipo !== "application/xml" && doc.numero && !numeroConfiable(doc.numero)) { avisos.push(`No se leyó bien el número de la factura («${doc.numero}»): escríbelo tal como aparece en la factura.`); doc.numero = ""; }
   // Lotes que el XML no trae pero sí el PDF del mismo ZIP (Distribuciones AXA, Zanecol…): los lee Regenta IA y se
   // ponen en sus líneas. Cantidades, precios e IVA siguen siendo los del XML.
   const faltan = doc.tipo === "factura" && doc.lineas.some((l) => !l.lote && !l.cargo && !l.bonificada);
@@ -78,11 +81,8 @@ export const POST = conSesion(async (s, req) => {
   const sha = createHash("sha256").update(datos).digest("hex");
   const r = await comoUsuario(s, async (c) => {
     const prov = await proveedorDeFactura(c, s.empresa, doc);
-    // Ya registrada: mismo CUFE (aunque se haya guardado con otro proveedor) o mismo número con este proveedor.
-    const ya = (doc.cufe ? (await c.query(`select id, numero from compras where empresa_id = $1 and lower(cufe_proveedor) = lower($2) and estado <> 'anulada' limit 1`, [s.empresa, doc.cufe])).rows[0] : null)
-      ?? (prov && doc.numero
-        ? (await c.query(`select id, numero from compras where empresa_id = $1 and proveedor_id = $2 and regexp_replace(upper(numero_factura), '[^A-Z0-9]', '', 'g') = regexp_replace(upper($3), '[^A-Z0-9]', '', 'g') and estado <> 'anulada'`, [s.empresa, prov.id, doc.numero])).rows[0] ?? null
-        : null);
+    // Ya registrada: la misma regla que la base (060), en src/lib/factura-repetida.ts.
+    const ya = await facturaYaRegistrada(c, s.empresa, prov?.id ?? null, doc);
     const lineas = await emparejar(c, s.empresa, prov?.id ?? null, doc.lineas, dinero);
     const archivo = (await c.query(`select guardar_archivo_compra($1, $2, $3, $4, $5, $6) r`, [s.empresa, f.name.slice(0, 160), tipo === "application/xml" ? "application/xml" : tipo, Buffer.from(datos), sha, { ...doc, lineas: doc.lineas }])).rows[0].r;
     return { prov, ya, lineas, archivo };

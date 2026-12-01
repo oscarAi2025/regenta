@@ -200,3 +200,22 @@ test("El laboratorio solo no empareja: OROCAL D LAPROFF no propone otro producto
   assert.equal(parecido("AMLODIPINO 5 MG LAPROFF X 10 TAB", { nombre: "ACICLOVIR 800 MG X 10 TAB", laboratorio: "LAPROFF" }), 0);
   assert.ok(parecido("AMLODIPINO 5 MG LAPROFF X 10 TAB", { nombre: "AMLODIPINO 5 MG X 10 TABLETAS", laboratorio: "LAPROFF" }) >= 0.75);
 });
+
+// 01/12/2026 (Carlos: «daban duplicadas»): qué es la misma factura del proveedor.
+import { esMismaFactura, numeroConfiable } from "../src/lib/factura-repetida.ts";
+test("factura repetida: CUFE manda; mismo número solo si la fecha y el CUFE no dicen otra cosa", () => {
+  const vieja = { id: "x", numero: 7, numero_factura: "FE-1234", fecha_factura: "2026-11-04", cufe_proveedor: "abc" };
+  assert.equal(esMismaFactura({ numero: "FE 1234", fecha: "2026-11-04", cufe: null }, vieja), true);
+  assert.equal(esMismaFactura({ numero: "FE1234", fecha: null, cufe: null }, vieja), true);
+  assert.equal(esMismaFactura({ numero: "FE-1234", fecha: "2026-11-20", cufe: null }, vieja), false);
+  assert.equal(esMismaFactura({ numero: "FE-1234", fecha: "2026-11-04", cufe: "otro" }, vieja), false);
+  assert.equal(esMismaFactura({ numero: "OTRO-9", fecha: "2026-11-20", cufe: "ABC" }, vieja), true);
+  assert.equal(esMismaFactura({ numero: "FE", fecha: null, cufe: null }, { ...vieja, numero_factura: "FE" }), false);
+});
+test("número de factura leído de una foto: se descartan el de la resolución y el prefijo solo", () => {
+  assert.equal(numeroConfiable("FE-1234"), true);
+  assert.equal(numeroConfiable("POSF1003"), true);
+  assert.equal(numeroConfiable("FE"), false);
+  assert.equal(numeroConfiable("18764061234567"), false);
+  assert.equal(numeroConfiable(""), false);
+});
