@@ -790,3 +790,22 @@ ninguna búsqueda comercial en top 30; 24 páginas indexadas y 27 descubiertas s
       (privacidad, anuncios no, acceso con la demo «Carlos – Dueño», clasificación IARC, 18+, seguridad de datos, sin ID de
       publicidad, no gubernamental, sin funciones financieras ni de salud), categoría Empresa y contacto
 - [ ] Cuando Google apruebe: comprobar que la app abre a pantalla completa (assetlinks con la huella 0D:ED…)
+
+## 01/12/2026 · Velocidad del panel y conversión (queja de Oscar: «va muy lento» y «nadie compra»)
+Medido en producción el 01/12 (desde España, mediana de 3; restar ~0,2 s de red España–São Paulo):
+pantallas del panel 0,75–1,0 s (Productos ~1,0 s, Predicción ~1,05 s, picos de 1,2–1,6 s), consola 0,55–0,75 s.
+Funciones ya en São Paulo (GRU), igual que Supabase: la región no es el problema.
+Embudo 90 días (consola, sin equipo): 183 personas → 8 tocan «Probar» (4 %) → 0 «Contratar» → 0 WhatsApp → 0 pagos.
+De 8 visitas a la demo, 3 hicieron una venta; ninguna deja forma de contactarla.
+
+### A · Velocidad (meta: cambio de pantalla < 300 ms percibido, servidor < 400 ms; medir antes/después en producción)
+- [ ] A1 Server-Timing por petición (sesión, cabecera, página, consultas) para saber dónde se van los ms
+- [ ] A2 Cabecera del panel en caché por empresa (cambia casi nunca) en vez de una consulta por pantalla
+- [ ] A3 Inicio/Predicción/Productos: lo pesado en Suspense (la pantalla sale al instante y los bloques llegan después) + EXPLAIN ANALYZE de las 5 consultas más lentas e índices
+- [ ] A4 Menú con precarga (prefetch) de las pantallas más usadas
+- [ ] A5 Medir de nuevo en producción (mediana de 5) y revertir lo que no mejore
+### B · Conversión
+- [ ] B1 Demo: al entrar, pedir nombre de la droguería y WhatsApp (un campo, opcional «saltar») → aviso a Oscar al momento
+- [ ] B2 Dentro de la demo: tras la primera venta, tarjeta «Activa tu droguería con tus productos» (precio, garantía, botón Contratar + WhatsApp)
+- [ ] B3 /contratar en móvil: revisar que se pueda pagar en ≤ 3 toques
+- [ ] B4 Guías SEO: CTA a la demo arriba, no solo al final (llega tráfico informativo que no toca nada)
