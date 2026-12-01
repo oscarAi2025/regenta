@@ -117,6 +117,12 @@ await a.locator(`a[href="/admin/demo/${visita}"]`).click(); await a.waitForURL(n
 const d = await a.locator("main").innerText();
 ok(/Abrió Predicción de vencimientos/.test(d) && /Vio la oferta al intentar irse/.test(d) && /Dejó sus datos/.test(d) && /Pulsó Contratar/.test(d), "la línea de tiempo cuenta lo que hizo", d.slice(0, 300));
 ok(await a.getByRole("link", { name: "Escribir por WhatsApp" }).count() === 1, "desde la visita se le escribe por WhatsApp");
+// Prospectos: se descargan todos para hacerles seguimiento (solo con sesión de consola)
+await a.goto(B + "/admin/solicitudes");
+ok(await a.getByRole("link", { name: "Descargar todos (Excel)" }).isVisible(), "la consola ofrece descargar los prospectos");
+const csv = await (await a.request.get(B + "/api/admin/solicitudes")).text();
+ok(csv.includes(`Droguería Visita ${sufijo}`) && csv.includes("3001234567") && csv.includes("demo-entrada"), "el archivo trae droguería, WhatsApp y origen", csv.slice(0, 160));
+ok((await fetch(B + "/api/admin/solicitudes")).status === 401, "sin sesión de consola no se descargan");
 const r3 = await fetch(B + "/admin/demo", { redirect: "manual" });
 ok([307, 308].includes(r3.status), "la página exige sesión de consola", String(r3.status));
 ok(errsA.length === 0, "sin errores de JavaScript en la consola", errsA.join(" | "));
