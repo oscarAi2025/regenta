@@ -181,4 +181,5 @@ begin
   return jsonb_build_object('id', v_id, 'numero', v_num, 'estado', v_estado, 'subtotal', v_sub, 'descuento', v_des, 'iva', v_iva, 'total', v_tot,
     'diferencia', case when v_costea and v_papel is not null then v_papel - v_tot end, 'repetida', false);
 end $$;
+insert into regenta_migraciones (nombre) values ('060_factura_repetida_fecha.sql') on conflict do nothing;
 commit;
