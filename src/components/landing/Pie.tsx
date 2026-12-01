@@ -1,5 +1,6 @@
 import { BotonDemo } from "@/components/landing/BotonDemo";
 import Link from "next/link";
+import { BotonGooglePlay } from "@/components/landing/BotonGooglePlay";
 import { Marca } from "@/components/Marca";
 import { GUIAS } from "@/content/guias";
 import { CORREO, LINKEDIN, PERFILES, TELEFONO, wa } from "@/lib/sitio";
@@ -41,6 +42,7 @@ export function Pie() {
           <ul className="mt-3 grid gap-1.5">{GUIAS.slice(0, 9).map((g) => <li key={g.slug}><Link href={`/guias/${g.slug}`} className={ENLACE}>{g.h1}</Link></li>)}</ul>
         </div>
         <div>
+          <div data-google-play="pie" className="mb-6"><BotonGooglePlay alto={48} /></div>
           <p className="text-white font-semibold">Contacto</p>
           <ul className="mt-3 grid gap-1.5">
             <li><a href={wa("Hola, quiero conocer Regenta.")} className={ENLACE}>WhatsApp {TELEFONO}</a></li>
@@ -52,7 +54,7 @@ export function Pie() {
         </div>
       </div>
       <div className="border-t border-white/10">
-        <p className="max-w-6xl mx-auto px-4 sm:px-6 py-5 text-xs text-white/50">Regenta es un producto de Farmagenéricos Colombia, establecimiento de IA DEV INVESTIMENTS COLOMBIA S.A.S., NIT 901.845.370-5, Ibagué, Tolima.</p>
+        <p className="max-w-6xl mx-auto px-4 sm:px-6 py-5 text-xs text-white/50">Regenta es un producto de Farmagenéricos Colombia, establecimiento de IA DEV INVESTIMENTS COLOMBIA S.A.S., NIT 901.845.370-5, Ibagué, Tolima. Google Play y el logotipo de Google Play son marcas comerciales de Google LLC.</p>
       </div>
     </footer>
   );

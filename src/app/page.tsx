@@ -1,3 +1,4 @@
+import { BotonGooglePlay } from "@/components/landing/BotonGooglePlay";
 import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
@@ -92,6 +93,10 @@ export default function Portada() {
               <ul className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-[15px] text-white/80">
                 {["Ya emite ante la DIAN", "Demo en 1 clic, sin registro", "Certificado y habilitación DIAN incluidos", `${GARANTIA_DIAS} días de garantía`].map((t) => <li key={t} className="flex gap-2"><span className="text-amber-300 font-bold" aria-hidden="true">✓</span>{t}</li>)}
               </ul>
+              <div data-compra data-google-play="hero" className="mt-7 flex flex-wrap items-center gap-x-4 gap-y-2">
+                <BotonGooglePlay alto={52} />
+                <p className="text-[15px] text-white/80 max-w-[22em]">Lleva la caja y el inventario en tu celular: descarga la app de Android.</p>
+              </div>
               <div className="mt-8"><Sello oscuro /></div>
             </div>
             <HeroProducto />
@@ -340,6 +345,10 @@ export default function Portada() {
               <div className="mt-8 flex flex-wrap gap-3">
                 <BotonDemo texto="Probar gratis ahora" className="btn-cta h-14 px-8 text-lg" />
                 <a href={WA} className="btn-vidrio h-14 px-6 text-lg">Hablar por WhatsApp</a>
+              </div>
+              <div data-compra data-google-play="cierre" className="mt-7 flex flex-wrap items-center gap-x-4 gap-y-2">
+                <BotonGooglePlay alto={56} />
+                <p className="text-[15px] text-white/80">También en tu celular Android. Descarga la app gratis.</p>
               </div>
               <div className="mt-8"><Sello oscuro /></div>
             </div>
