@@ -52,8 +52,21 @@ if (!(g as { __regentaPoolErr?: boolean }).__regentaPoolErr) {
 export type Tx = pg.PoolClient;
 
 // Diagnóstico: con REGENTA_SQL_TIEMPOS=1 cada consulta escribe en el registro cuánto tardó (para encontrar las lentas).
+// Siempre (01/12/2026, «va muy lento»): las consultas de más de 80 ms quedan en el registro de Netlify como «[sql lenta]»,
+// para atacar las lentas con datos reales de producción y no a ciegas.
+const LENTA_MS = 80;
 const medir = (c: Tx) => {
-  if (!process.env.REGENTA_SQL_TIEMPOS || (c as { __medido?: boolean }).__medido) return c;
+  if ((c as { __medido?: boolean }).__medido) return c;
+  if (!process.env.REGENTA_SQL_TIEMPOS) {
+    const q0 = c.query.bind(c) as (...a: unknown[]) => Promise<unknown>;
+    (c as unknown as { query: unknown }).query = async (...a: unknown[]) => {
+      const t = performance.now(); const r = await q0(...a); const ms = performance.now() - t;
+      if (ms > LENTA_MS) console.warn(`[sql lenta ${Math.round(ms)} ms] ${String(typeof a[0] === "string" ? a[0] : (a[0] as { text?: string })?.text).replace(/\s+/g, " ").slice(0, 160)}`);
+      return r;
+    };
+    (c as { __medido?: boolean }).__medido = true;
+    return c;
+  }
   const q = c.query.bind(c) as (...a: unknown[]) => Promise<unknown>;
   (c as unknown as { query: unknown }).query = async (...a: unknown[]) => {
     const t = performance.now(); const r = await q(...a);
