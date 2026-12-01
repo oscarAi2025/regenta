@@ -443,3 +443,6 @@
   tráfico perdido: se piden nombre, droguería y WhatsApp al entrar (con salida discreta) y el aviso llega al momento.
 - Antes de proponer una mejora de embudo, leer lo que ya existe (ModoDemo ya tenía ofertas tras la venta y al salir): no
   vender como nuevo algo que ya está.
+- 01/12/2026 (día 1 del mes): en Ventas, «Hoy» y «Este mes» tienen las mismas fechas y se marcaba «Hoy» aunque el rango
+  por defecto es «Este mes». El rango elegido manda sobre la coincidencia de fechas. Las pruebas de fechas se rompen el
+  día 1: hay que pensar en ese día al escribir la lógica de rangos.
