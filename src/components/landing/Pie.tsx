@@ -43,6 +43,12 @@ export function Pie() {
         </div>
         <div>
           <div data-google-play="pie" className="mb-6"><BotonGooglePlay alto={48} /></div>
+          {/* Sello de perfil verificado de ComparaSoftware (02/12/2026): código tal cual lo da su panel (la verificación lo busca). */}
+          <div data-sello-comparasoftware className="mb-6">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <a href="https://www.comparasoftware.co/regenta"><img src="https://www.comparasoftware.co/badges/regenta.svg?v=compacta" alt="Regenta — opiniones en ComparaSoftware" width="200" height="60" /></a>
+            <p className="mt-1 text-xs text-white/60">Lee opiniones de Regenta en <a href="https://www.comparasoftware.co/regenta" className="underline hover:text-white">ComparaSoftware</a>.</p>
+          </div>
           <p className="text-white font-semibold">Contacto</p>
           <ul className="mt-3 grid gap-1.5">
             <li><a href={wa("Hola, quiero conocer Regenta.")} className={ENLACE}>WhatsApp {TELEFONO}</a></li>
