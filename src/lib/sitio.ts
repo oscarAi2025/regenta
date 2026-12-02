@@ -14,6 +14,8 @@ export const PERFILES: [string, string][] = [
   ["Capterra", "https://www.capterra.com/p/10297276/Regenta/"],
   ["GetApp", "https://www.getapp.com/all-software/a/regenta-1/"],
   ["SourceForge", "https://sourceforge.net/software/product/Regenta/"],
+  // 02/12/2026: ficha en el comparador colombiano de software (categoría Farmacias).
+  ["ComparaSoftware", "https://www.comparasoftware.co/regenta"],
 ];
 export const TELEFONO = "+57 321 214 1970";
 export const wa = (texto: string) => `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(texto)}`;
