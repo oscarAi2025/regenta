@@ -76,6 +76,9 @@ const bloque = (datos: Uint8Array, tipo: string) => {
   return tipo === "application/pdf" ? { type: "document", source: { type: "base64", media_type: "application/pdf", data: b64 } } : { type: "image", source: { type: "base64", media_type: tipo, data: b64 } };
 };
 
+/** Forma de la petición que aceptó cada modelo (índice en «intentos»); vive mientras la función siga caliente. */
+const FORMA_QUE_FUNCIONA = new Map<string, number>();
+
 /** Llama a Regenta IA con una herramienta y devuelve lo que puso en ella (o el JSON de su texto). */
 async function conHerramienta(herramienta: { name: string }, contenido: unknown[]): Promise<unknown> {
   const cuerpo = { model: MODELO(), max_tokens: 8000, system: SISTEMA, tools: [herramienta], tool_choice: { type: "tool", name: herramienta.name }, messages: [{ role: "user", content: contenido }] };
@@ -87,13 +90,16 @@ async function conHerramienta(herramienta: { name: string }, contenido: unknown[
   });
   // Según el modelo configurado: (1) herramienta obligatoria sin razonamiento extendido; (2) sin ese campo, si el modelo no
   // lo acepta; (3) herramienta a elección del modelo, si no admite forzarla junto con el razonamiento. Un 400 pasa al siguiente.
+  // 02/12/2026: el modelo de producción solo acepta la forma (3) y cada factura se subía tres veces (dos 400 seguidos en
+  // el registro como ERROR). Se recuerda qué forma funcionó con cada modelo y las siguientes facturas empiezan por ella.
   const intentos: Record<string, unknown>[] = [{ thinking: { type: "disabled" } }, {}, { tool_choice: { type: "auto" } }];
+  const modelo = String(cuerpo.model);
   let r: Response | null = null, ultimo = "";
-  for (const extra of intentos) {
-    r = await pedir(extra);
-    if (r.status !== 400) break;
+  for (let i = FORMA_QUE_FUNCIONA.get(modelo) ?? 0; i < intentos.length; i++) {
+    r = await pedir(intentos[i]);
+    if (r.status !== 400) { if (r.ok) FORMA_QUE_FUNCIONA.set(modelo, i); break; }
     ultimo = await r.text().catch(() => "");
-    console.error("factura IA 400", Object.keys(extra).join(",") || "sin campo", ultimo.slice(0, 300));
+    console.warn("factura IA 400 (se prueba la forma siguiente)", Object.keys(intentos[i]).join(",") || "sin campo", ultimo.slice(0, 200));
   }
   if (!r || !r.ok) {
     const t = r && r.status !== 400 ? await r.text().catch(() => "") : ultimo;
