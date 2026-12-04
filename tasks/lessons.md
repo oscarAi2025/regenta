@@ -451,3 +451,9 @@
 - El número solo no identifica una factura: la identidad es el CUFE; el número cuenta únicamente si la fecha y el CUFE no lo contradicen.
 - Lo que lee la IA de una foto se valida antes de usarlo como clave (número con cifras, no la resolución DIAN 18764…).
 - Un aviso de bloqueo siempre ofrece la salida (aquí: adjuntar el archivo a la compra que ya existe).
+
+## 04/12/2026 · Batería e2e en local: lo que parecía fallo era entorno
+- gestion.mjs: arrancar el servidor con REGENTA_DEMO_SIN_LIMITES=1 (si no, la demo protegida devuelve 403 al importar). Los «sin errores de JavaScript» que fallan con ERR_TUNNEL_CONNECTION_FAILED son recursos externos bloqueados por la red del entorno, no la app.
+- ia.mjs: el proceso de la prueba debe llevar el MISMO REGENTA_SESSION_SECRET que el servidor (firma el JWT del vendedor); si no, falla «al vendedor no se le ofrecen…» en falso. Correrla una sola vez por arranque: la segunda da 429 por el límite de preguntas.
+- Antes de recompilar, matar next-server (pkill -f next-server): si no, el nuevo arranque da EADDRINUSE y las pruebas corren contra la compilación vieja.
+- Bug real corregido: el recorrido de la demo tapaba «Importar productos» en escritorio. Ahora solo se abre solo en /inicio; en las demás pantallas queda recogido.

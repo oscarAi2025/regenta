@@ -71,8 +71,9 @@ export function ModoDemo({ rol, precio, garantia }: { rol: string; precio: numbe
   useEffect(() => {
     const p = PASOS.find((x) => x.id !== "venta" && ruta.startsWith(x.href));
     if (p) actualizar((x) => (x.hechos.includes(p.id) ? x : { ...x, hechos: [...x.hechos, p.id] }));
-    // Al llegar a la pantalla de un paso, la guía se recoge para no tapar lo que hay que probar (sigue a un toque).
-    if (PASOS.some((x) => ruta.startsWith(x.href))) setAbierta(false);
+    // La guía solo se abre sola en Inicio. En cualquier otra pantalla (los pasos, pero también importar productos,
+    // compras o ajustes) se recoge para no tapar botones de la página; sigue a un toque en «Guía de la demo».
+    if (ruta !== "/inicio") setAbierta(false);
   }, [ruta, actualizar]);
 
   useEffect(() => {
