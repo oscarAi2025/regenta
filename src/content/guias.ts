@@ -281,16 +281,33 @@ export const GUIAS: Guia[] = [
   },
   {
     slug: "consultar-registro-sanitario-invima",
-    titulo: "¿Registro sanitario INVIMA vigente? Cómo consultarlo",
-    descripcion: "Cómo consultar un registro sanitario en el INVIMA, interpretar su estado y evitar recibir en tu droguería productos con registro vencido o fraudulento.",
-    h1: "Cómo saber si un registro sanitario está vigente",
-    entradilla: "El registro sanitario es lo primero que se revisa en la recepción técnica. Esto es lo que ofrece el INVIMA para consultarlo y cómo usarlo en la droguería.",
-    actualizada: "2026-11-01",
+    titulo: "Consulta de registro sanitario INVIMA: paso a paso",
+    descripcion: "Cómo consultar un registro sanitario en el INVIMA paso a paso: consulta básica, especializada e InvimÁgil, cómo saber si está vigente y qué hacer si no aparece.",
+    h1: "Consulta de registro sanitario INVIMA: cómo saber si está vigente",
+    entradilla: "El registro sanitario es lo primero que se revisa en la recepción técnica. El INVIMA tiene tres consultas públicas y gratuitas para verificarlo; aquí tienes cuál usar, el paso a paso y qué hacer cuando algo no cuadra.",
+    actualizada: "2026-12-04",
     bloques: [
-      { h2: "La consulta oficial", p: [
-        "El INVIMA tiene una página de consulta de registros sanitarios con búsqueda básica, búsqueda avanzada e InvimÁgil. Allí buscas por número de registro, nombre del producto o titular y ves los datos del registro." ] },
-      { h2: "Los estados que vas a encontrar", p: [
-        "En los datos abiertos del INVIMA los medicamentos se publican en conjuntos separados según el estado del Código Único de Medicamentos (CUM): vigentes, vencidos y en trámite de renovación. Un registro en trámite de renovación no es lo mismo que uno vencido: revisa el detalle." ] },
+      { h2: "Las tres consultas oficiales del INVIMA", p: [
+        "Todas parten de la página de consulta de registros sanitarios del INVIMA (invima.gov.co/consulta-registros-sanitarios), que ofrece tres pestañas: Consulta Básica, Consulta Avanzada y Consulta InvimÁgil. Las tres son públicas y gratuitas, y todas piden una verificación de seguridad antes de buscar." ], lista: [
+        "Consulta Básica: la más rápida. Buscas por número de registro o por nombre del producto.",
+        "Consulta Avanzada (especializada): eliges el grupo (Medicamentos, Cosméticos, Suplemento dietario, Médico quirúrgicos, Biológicos, entre otros) y buscas por nombre, registro sanitario, principio activo, marca, titular, importador o fabricante. Es la más completa para una droguería.",
+        "InvimÁgil: el buscador de autorizaciones y certificados de la plataforma nueva del INVIMA. Busca por nombre, número de autorización, marca, titular, fabricante o importador." ] },
+      { h2: "Paso a paso: consultar un medicamento", pasos: [
+        "Entra a invima.gov.co/consulta-registros-sanitarios y abre la Consulta Avanzada.",
+        "En Grupo elige MEDICAMENTOS (o el grupo del producto: cosmético, suplemento dietario, médico quirúrgico…).",
+        "En Filtro de búsqueda elige «Por Registro Sanitario» si tienes el número de la caja o de la factura. Si no, busca por nombre del producto o por principio activo.",
+        "Escribe el dato, completa la verificación de seguridad y busca.",
+        "En los resultados, haz clic en el número de expediente para ver el detalle del producto.",
+        "Compara con lo que tienes en la mano: nombre, titular, fabricante, presentación y estado del registro." ] },
+      { h2: "Cómo saber si está vigente", p: [
+        "El detalle del registro muestra su estado. En los datos abiertos del INVIMA los medicamentos se publican por separado según el estado del Código Único de Medicamentos (CUM): vigentes, vencidos y en trámite de renovación.",
+        "Un registro en trámite de renovación no es lo mismo que uno vencido. Según el propio INVIMA, si la renovación se presentó a tiempo, el trámite sigue en curso mientras el Instituto no se pronuncie. Revisa siempre el detalle antes de rechazar un producto." ] },
+      { h2: "Si el producto no aparece o no coincide", p: [
+        "Primero descarta un error de búsqueda: prueba por principio activo y por titular, y revisa que elegiste el grupo correcto. Si aun así no aparece, o los datos no coinciden con el empaque, no lo recibas y sepáralo." ], lista: [
+        "El Decreto 677 de 1995 (art. 2) considera fraudulento, entre otros, el producto farmacéutico que no tiene registro sanitario.",
+        "También el que usa un envase, empaque o rótulo distinto del que le corresponde.",
+        "El que no proviene del titular del registro, del fabricante ni de un distribuidor autorizado.",
+        "Y el que aparenta ser un producto legítimo y aprobado sin serlo." ] },
       { h2: "En la recepción técnica", lista: [
         "Que el producto tenga registro sanitario y coincida con lo que dice la factura.",
         "Que el lote y la fecha de vencimiento estén legibles y coincidan con el empaque.",
@@ -300,14 +317,27 @@ export const GUIAS: Guia[] = [
         "Precio muy por debajo del mercado o proveedor sin documentos.",
         "Diferencias de diseño, fuente o color frente al empaque que conoces.",
         "Lote o fechas que no coinciden entre el empaque y la factura." ] },
+      { h2: "Consultar uno a uno no escala", p: [
+        "Verificar un registro toma un par de minutos; verificar cada referencia de un pedido grande, y volver a hacerlo cada vez que el INVIMA publica una alerta, no cabe en el día de una droguería. Por eso conviene tener el registro sanitario guardado en cada producto y que el sistema haga el cruce por ti." ] },
     ],
-    preguntas: [["¿Dónde consulto un registro sanitario?", "En la página de consulta de registros sanitarios del INVIMA (invima.gov.co/consulta-registros-sanitarios)."]],
+    preguntas: [
+      ["¿Cómo consultar un registro sanitario del INVIMA?", "En invima.gov.co/consulta-registros-sanitarios. La Consulta Básica busca por número o nombre; la Consulta Avanzada te deja elegir el grupo (por ejemplo, Medicamentos) y buscar por registro, nombre, principio activo, marca, titular, importador o fabricante."],
+      ["¿Dónde consulto un registro sanitario?", "En la página oficial de consulta de registros sanitarios del INVIMA, que es pública y gratuita. Tiene tres opciones: Consulta Básica, Consulta Avanzada e InvimÁgil."],
+      ["¿Cómo saber si un registro sanitario está vigente?", "Abre el detalle del producto (clic en el número de expediente en la Consulta Avanzada) y revisa su estado. Si figura en trámite de renovación y la renovación se presentó a tiempo, el trámite sigue en curso mientras el INVIMA no se pronuncie."],
+      ["¿Puedo consultar por nombre del producto o por principio activo?", "Sí. La Consulta Básica permite buscar por nombre, y la Consulta Avanzada además por principio activo, marca, titular, importador y fabricante."],
+      ["¿Sirve también para cosméticos, suplementos y dispositivos?", "Sí. En la Consulta Avanzada eliges el grupo: medicamentos, cosméticos, suplemento dietario, médico quirúrgicos, reactivo diagnóstico, biológicos, homeopáticos y fitoterapéuticos, entre otros."],
+      ["¿Qué hago si un producto no aparece en la consulta?", "Repite la búsqueda por principio activo y por titular, y revisa el grupo. Si sigue sin aparecer o los datos no coinciden con el empaque, no lo recibas y sepáralo: un producto farmacéutico sin registro sanitario se considera fraudulento (Decreto 677 de 1995, art. 2)."],
+    ],
     fuentes: [
       ["Consulta de registros sanitarios (INVIMA)", "https://invima.gov.co/consulta-registros-sanitarios"],
+      ["Consulta especializada de productos (INVIMA)", "https://consultaregistro.invima.gov.co/ConsultasCapcha/consultas/consreg_encabcum.jsp"],
+      ["Buscador de autorizaciones InvimÁgil (INVIMA)", "https://invimagil.invima.gov.co/searchRegister"],
+      ["Preguntas frecuentes (INVIMA)", "https://www.invima.gov.co/atencion-al-ciudadano/preguntas-frecuentes"],
+      ["Decreto 677 de 1995, art. 2", "https://normograma.mintic.gov.co/mintic/compilacion/docs/decreto_0677_1995.htm"],
       ["Código Único de Medicamentos vigentes (datos.gov.co)", "https://www.datos.gov.co/resource/i7cb-raxc.json"],
     ],
-    relacionadas: ["alertas-sanitarias-invima-drogueria", "inventario-por-lotes-drogueria"],
-    cta: { titulo: "El registro sanitario, en cada producto", texto: "En Regenta guardas el registro sanitario en la ficha del producto (o lo cargas desde Excel) y el sistema lo cruza con cada alerta nueva del INVIMA." },
+    relacionadas: ["alertas-sanitarias-invima-drogueria", "inventario-por-lotes-drogueria", "control-fechas-vencimiento-drogueria"],
+    cta: { titulo: "Deja de consultar a mano: Regenta lo revisa lote por lote", texto: "En Regenta el registro sanitario queda en la ficha de cada producto (lo cargas una vez, a mano o desde Excel) y el sistema lo cruza con cada alerta nueva del INVIMA y con los lotes que tienes en estantería. Si te toca, te avisa y guarda la constancia para la visita." },
   },
   {
     slug: "inventario-por-lotes-drogueria",
