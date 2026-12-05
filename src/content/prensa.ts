@@ -13,6 +13,15 @@ export type Nota = {
 
 export const PRENSA: Nota[] = [
   {
+    medio: "IPS Noticias",
+    pais: "Internacional",
+    url: "https://ipsnoticias.net/negocios/un-grupo-espanol-lidera-la-transformacion-digital-del-sector-farmaceutico-en-colombia-con-inteligencia-artificial/",
+    titulo: "Un grupo español lidera la transformación digital del sector farmacéutico en Colombia con inteligencia artificial",
+    fecha: "2026-12-04",
+    seccion: "Negocios",
+    resumen: "La nota presenta el modelo del grupo en Colombia: una distribuidora farmacéutica mayorista y Regenta, el software de facturación y gestión con inteligencia artificial para droguerías, con inventario por lote y vencimiento y cruce de alertas del INVIMA.",
+  },
+  {
     medio: "Noticias de Panamá",
     pais: "Panamá",
     url: "https://noticiasdepanama.net/software-para-droguerias-con-inteligencia-artificial-la-herramienta-colombiana-que-vigila-vencimientos-facturas-y-pedidos/",
