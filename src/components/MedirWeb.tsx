@@ -3,7 +3,7 @@ import { useEffect } from "react";
 import { usePathname } from "next/navigation";
 
 /** Páginas públicas de venta: solo aquí se mide (la app de cada droguería no se mide con esto). */
-export const esPublica = (r: string) => r === "/" || /^\/(precios|funciones|guias|para|por-que-regenta|software|contratar)(\/|$)/.test(r);
+export const esPublica = (r: string) => r === "/" || /^\/(precios|funciones|guias|para|por-que-regenta|software|contratar|prueba)(\/|$)/.test(r);
 
 function visitante() {
   try {
@@ -45,7 +45,8 @@ export function MedirWeb() {
       const a = (e.target as HTMLElement | null)?.closest?.("a");
       if (!a) return;
       const h = a.getAttribute("href") ?? "";
-      if (/(^|\/)contratar(\?|$)/.test(h)) enviar("contratar", `${a.textContent ?? ""} · ${new URL(h, location.href).searchParams.get("origen") ?? ""}`);
+      // Prueba gratis (05/12/2026) cuenta como intención de compra, igual que Contratar; el detalle dice cuál fue.
+      if (/(^|\/)(contratar|prueba)(\?|$)/.test(h)) enviar("contratar", `${/prueba/.test(h) ? "Prueba gratis: " : ""}${a.textContent ?? ""} · ${new URL(h, location.href).searchParams.get("origen") ?? ""}`);
       else if (/wa\.me\//.test(h)) enviar("whatsapp", a.textContent ?? "");
     };
     const envio = (e: SubmitEvent) => {

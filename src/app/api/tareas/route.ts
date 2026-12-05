@@ -8,7 +8,7 @@ import { cancelarReemplazadas } from "@/lib/pagos-eventos";
 import { sincronizarStripe } from "@/lib/pagos-stripe";
 import { recuperarPagos } from "@/lib/recuperar-pagos";
 import { avisarAnexo13 } from "@/lib/anexo13-avisos";
-import { aplicarBajadas, avisarCupoDocumentos, avisarNumeraciones, avisarRechazos, avisarDemorados, avisarSoporte, cobrarDocumentosExtra, revisarSuscripciones } from "@/lib/operacion";
+import { aplicarBajadas, avisarCupoDocumentos, avisarNumeraciones, avisarRechazos, avisarDemorados, avisarSoporte, cobrarDocumentosExtra, revisarPruebas, revisarSuscripciones } from "@/lib/operacion";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 26;
@@ -34,6 +34,7 @@ export async function POST(req: Request) {
   const minuto = new Date().getUTCMinutes();
   if (minuto < 15 || new URL(req.url).searchParams.get("operacion") === "1") { // una vez por hora (la tarea corre cada 15 minutos)
     await paso("suscripciones", revisarSuscripciones);
+    await paso("pruebas", revisarPruebas); // prueba gratis: aviso antes del fin y modo consulta al terminar sin pagar
     await paso("stripe", sincronizarStripe); // renovaciones, cobros fallidos y cancelaciones (con o sin webhook)
     await paso("stripe_reemplazadas", cancelarReemplazadas);
     await paso("bajadas", aplicarBajadas);

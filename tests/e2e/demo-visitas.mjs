@@ -54,8 +54,8 @@ ok(await dialogo.getByText(`Ya tenemos tus datos, María`).isVisible() && await 
 const hrefWa = await dialogo.getByRole("link", { name: "Hablar por WhatsApp" }).getAttribute("href");
 ok(decodeURIComponent(hrefWa ?? "").includes(`María Visitante de Droguería Visita ${sufijo}`), "el WhatsApp va escrito con su nombre y droguería", hrefWa ?? "");
 await dialogo.getByRole("button", { name: "Seguir probando la demo" }).click();
-await p.getByRole("link", { name: "Contratar ahora" }).first().click();
-await p.waitForURL(/\/contratar/);
+await p.getByRole("region", { name: "Estás en la demo" }).getByRole("link", { name: /Prueba gratis|Probar gratis/ }).click(); // la salida a comprar es la prueba gratis (05/12/2026)
+await p.waitForURL(/\/prueba/);
 await p.waitForTimeout(800);
 ok(errs.length === 0, "sin errores de JavaScript en la visita", errs.join(" | "));
 
@@ -72,7 +72,7 @@ const hay = (t, d) => ev.some((e) => e.tipo === t && (d === undefined || e.detal
 ok(hay("pagina", "/inicio") && hay("pagina", "/prediccion") && hay("pagina", "/alertas"), "registra las pantallas", ev.filter((e) => e.tipo === "pagina").map((e) => e.detalle).join(","));
 ok(hay("oferta", "salida"), "registra la oferta vista");
 ok(hay("datos"), "registra los datos dejados");
-ok(hay("contratar"), "registra el clic en Contratar");
+ok(hay("contratar"), "registra el clic en la prueba gratis como intención de compra");
 
 // ── Quien entra sin dejar datos: la oferta sí le ofrece «Prefiero que me llamen»
 {

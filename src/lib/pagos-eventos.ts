@@ -3,7 +3,8 @@ import { sinRLS, type Tx } from "./db";
 import { cancelarSuscripcionStripe } from "./pagos";
 import { encolar } from "./correo";
 import { invitar } from "./admin-datos";
-import { dvNit, nitSinDv } from "./validar";
+import { nitSinDv } from "./validar";
+import { crearDrogueria } from "./alta";
 
 const PLAN: Record<string, string> = { esencial: "Esencial", pro: "Pro" };
 
@@ -27,14 +28,7 @@ async function darDeAlta(c: Tx, p: Record<string, any>): Promise<string | null> 
     else await c.query(`update pagos_suscripcion set detalle = coalesce(detalle, '{}'::jsonb) || '{"revisar":"nit_existente"}'::jsonb where referencia = $1`, [p.referencia]);
     return null;
   }
-  const e = (await c.query(`insert into empresas (nit, dv, razon_social, nombre_comercial, plan, telefono, email) values ($1, $2, $3, $4, $5, $6, $7) returning id`,
-    [nit, dvNit(nit), String(p.empresa).toUpperCase(), p.empresa, p.plan, p.telefono, p.email])).rows[0].id as string;
-  const sede = (await c.query(`insert into sedes (empresa_id, nombre) values ($1, 'Principal') returning id`, [e])).rows[0].id;
-  await c.query(`insert into cajas (empresa_id, sede_id, nombre) values ($1, $2, 'Caja 1')`, [e, sede]);
-  // Numeraciones de prueba: deja usar Regenta desde hoy; los documentos salen marcados como pruebas hasta que se carga la
-  // resolución real de la DIAN en la consola (Facturación electrónica).
-  for (const [tipo, prefijo] of [["pos", "PRPOS"], ["factura", "PRFE"], ["nota_credito", "PRNC"]])
-    await c.query(`insert into resoluciones_dian (empresa_id, tipo, prefijo, desde, hasta, actual, pruebas) values ($1, $2, $3, 1, 1000000, 0, true)`, [e, tipo, prefijo]);
+  const e = await crearDrogueria(c, { nit, empresa: String(p.empresa), plan: p.plan, telefono: p.telefono, email: p.email });
   const inv = await invitar(c, e, { nombre: p.nombre, email: p.email, rol: "dueno" });
   await c.query(`update pagos_suscripcion set empresa_id = $2, atendido = true where referencia = $1`, [p.referencia, e]);
   if (!inv.enlace) return null; // ya tenía contraseña: entra con la de siempre
@@ -60,6 +54,7 @@ export async function alCambiarPago(c: Tx, referencia: string): Promise<string[]
     // (salvo planes especiales de la consola, que no se rebajan).
     await c.query(`update empresas e set estado = case when e.estado = 'suspendida' and e.suspension = 'impago' then 'activa' else e.estado end,
         suspension = case when e.estado = 'suspendida' and e.suspension = 'impago' then null else e.suspension end,
+        prueba_hasta = null, -- pagar termina la prueba gratis (si la había)
         -- Bajar de Pro a Esencial no quita lo ya pagado: el plan nuevo se aplica al terminar el periodo de Pro (aplicarBajadas).
         plan = case when e.plan in ('esencial', 'pro') and not (e.plan = 'pro' and p.plan = 'esencial' and exists (select 1 from pagos_suscripcion q
             where q.empresa_id = e.id and q.estado = 'aprobado' and q.plan = 'pro' and q.referencia <> p.referencia and q.vence >= current_date)) then p.plan else e.plan end,

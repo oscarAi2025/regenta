@@ -1,8 +1,8 @@
-import { NextResponse } from "next/server";
+import { NextResponse, after } from "next/server";
 import { sinRLS } from "@/lib/db";
 import { ipCliente, limiteBD, mismoOrigen } from "@/lib/api";
 import { crearSesion, demoActiva, leerSesion, USUARIOS_DEMO, type Rol } from "@/lib/sesion";
-import { crearVisita } from "@/lib/visitas-demo";
+import { avisarVuelta, crearVisita } from "@/lib/visitas-demo";
 import { guardarSolicitud, Solicitud } from "@/lib/solicitudes";
 
 // «Probar la demo»: un clic (formulario POST desde el propio sitio) entra a la droguería de demostración, sin registro.
@@ -32,19 +32,22 @@ export async function POST(req: Request) {
   const visita = await crearVisita(req, String(form?.get("rol") ?? "dueno"));
   // Pantalla de entrada (01/12/2026, Oscar: «recoge datos»): si dejó droguería y WhatsApp, queda como prospecto unido a
   // su visita y la gerencia recibe el aviso al momento, mientras la persona está dentro. Nunca bloquea la entrada.
-  await prospecto(req, form, visita);
+  const nuevo = await prospecto(req, form, visita);
+  // Vuelve un prospecto conocido: aviso a la gerencia para llamarle mientras está dentro (si deja datos ahora, ya avisa
+  // la solicitud nueva). Después de responder: la entrada no espera al correo.
+  if (!nuevo) { try { after(() => avisarVuelta(visita)); } catch { await avisarVuelta(visita); } }
   return ir(m.rol === "cajero" ? "/caja" : "/inicio");
 }
 
-async function prospecto(req: Request, form: FormData | null, visita: string | null) {
-  if (!form?.get("telefono") || String(form.get("web") ?? "")) return; // sin datos o trampa para bots
+async function prospecto(req: Request, form: FormData | null, visita: string | null): Promise<boolean> {
+  if (!form?.get("telefono") || String(form.get("web") ?? "")) return false; // sin datos o trampa para bots
   const p = Solicitud.safeParse({
     nombre: String(form.get("nombre") ?? ""), drogueria: String(form.get("drogueria") ?? ""), telefono: String(form.get("telefono") ?? ""),
     ciudad: String(form.get("ciudad") ?? "") || null, email: String(form.get("email") ?? "") || null, origen: "demo-entrada",
   });
-  if (!p.success || !(await limiteBD(`demo:datos:${ipCliente(req)}`, 5, "1 day"))) return;
-  try { await guardarSolicitud(req, p.data, visita, "Está dentro de la demo AHORA MISMO: llámalo o escríbele por WhatsApp ya.", true); }
-  catch (e) { console.error("prospecto demo", (e as Error).message); }
+  if (!p.success || !(await limiteBD(`demo:datos:${ipCliente(req)}`, 5, "1 day"))) return false;
+  try { await guardarSolicitud(req, p.data, visita, "Está dentro de la demo AHORA MISMO: llámalo o escríbele por WhatsApp ya.", true); return true; }
+  catch (e) { console.error("prospecto demo", (e as Error).message); return false; }
 }
 
 /** Enlaces antiguos a /demo: página mínima con el botón (un GET nunca crea sesión). */

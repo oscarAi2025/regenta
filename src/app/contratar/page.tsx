@@ -4,7 +4,8 @@ import { CabeceraPublica } from "@/components/landing/Cabecera";
 import { Pie } from "@/components/landing/Pie";
 import { Sello } from "@/components/landing/Sello";
 import { metaPublica } from "@/lib/seo";
-import { PLANES, SOCIO } from "@/lib/planes";
+import { PLANES } from "@/lib/planes";
+import { PRUEBA_DIAS } from "@/lib/prueba-comun";
 import { qrActivo, stripeActivo, wompiActivo } from "@/lib/pagos";
 import { wa } from "@/lib/sitio";
 import { FormContratar } from "./FormContratar";
@@ -77,7 +78,7 @@ export default async function Contratar({ searchParams }: { searchParams: Promis
             </div>
             <Sello apilado />
             <p className="text-[15px]">¿Dudas antes de pagar? <a href={wa("Hola, tengo una pregunta antes de contratar Regenta.")} className="font-semibold text-teal-700 underline">Escríbenos por WhatsApp</a> y te respondemos en minutos en horario hábil.</p>
-            <p className="text-sm text-muted">¿Le compras a Farmagenéricos? Con el {SOCIO.nombre} Regenta te puede salir a mitad de precio o gratis: <Link href="/precios#socio" className="underline">ver Plan Socio</Link>.</p>
+            {!renovacion && <p className="text-[15px]">¿Prefieres probarlo antes de pagar? <Link href="/prueba?origen=contratar" className="font-semibold text-teal-700 underline">Usa Regenta {PRUEBA_DIAS} días gratis con tu droguería</Link>, sin tarjeta.</p>}
           </aside>
         </section>
       </main>

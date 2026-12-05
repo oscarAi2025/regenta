@@ -20,6 +20,7 @@ export default async function CuentaSuspendida() {
   const e = await estadoCuenta(s.empresa);
   if (!e) redirect("/entrar");
   const dueno = s.rol === "dueno";
+  const prueba = !e.vence && !!e.prueba_hasta; // nunca pagó: terminó la prueba gratis
   const renovar = `/contratar?plan=${e.plan === "pro" ? "pro" : "esencial"}&renovar=1`;
   return (
     <main className="min-h-screen bg-paper">
@@ -36,12 +37,18 @@ export default async function CuentaSuspendida() {
           </section>
         ) : (
           <section className="tarjeta p-6 grid gap-3" aria-label="Cuenta en pausa">
+            {prueba ? <>
+            <p className="text-sm font-semibold text-alerta">Terminó la prueba gratis</p>
+            <h1 className="titulo text-3xl">La prueba de {e.nombre} terminó el {e.prueba_hasta}</h1>
+            <p>Activa tu plan y sigues donde lo dejaste. <b>Todo lo que cargaste está guardado</b>: productos, inventario, clientes y usuarios. Al aprobarse el pago, la cuenta vuelve sola al instante, sin llamar a nadie.</p>
+            </> : <>
             <p className="text-sm font-semibold text-alerta">Cuenta en pausa por falta de pago</p>
             <h1 className="titulo text-3xl">El plan de {e.nombre} venció{e.vence ? ` el ${e.vence}` : ""}</h1>
             <p>La caja y la facturación están en pausa hasta que renueves. <b>Tus datos están guardados y completos</b>: productos, inventario, clientes, ventas y documentos electrónicos. Al aprobarse el pago, todo vuelve a funcionar al instante, sin llamar a nadie.</p>
+            </>}
             {dueno
-              ? <div data-compra className="flex flex-wrap items-center gap-3"><Link href={renovar} className="btn-primario h-12">Renovar ahora</Link><span className="text-sm text-muted">Tus datos ya van puestos: solo eliges cómo pagar.</span></div>
-              : <p className="font-semibold">Avísale al dueño de la droguería para que renueve el plan: en cuanto pague, vuelves a entrar normal.</p>}
+              ? <div data-compra className="flex flex-wrap items-center gap-3"><Link href={renovar} className="btn-primario h-12">{prueba ? "Activar mi plan" : "Renovar ahora"}</Link><span className="text-sm text-muted">Tus datos ya van puestos: solo eliges cómo pagar.</span></div>
+              : <p className="font-semibold">Avísale al dueño de la droguería para que {prueba ? "active" : "renueve"} el plan: en cuanto pague, vuelves a entrar normal.</p>}
           </section>
         )}
         <section className="tarjeta p-6 grid gap-4" aria-label="Tus documentos">

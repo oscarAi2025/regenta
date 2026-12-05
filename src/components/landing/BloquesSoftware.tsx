@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { PLANES, NOTA_PRECIOS, SOCIO } from "@/lib/planes";
+import { PLANES, NOTA_PRECIOS } from "@/lib/planes";
+import { PRUEBA_DIAS } from "@/lib/prueba-comun";
 import type { Pagina } from "@/content/paginas";
 
 /** Lo que una droguería debe exigirle a su software y cómo lo resuelve Regenta. Solo funciones que existen hoy. */
@@ -19,7 +20,6 @@ const pesos = (n: number) => "$" + n.toLocaleString("es-CO");
 
 /** Bloques comerciales de las páginas /software: requisitos, precio y prueba de uso real. */
 export function BloquesSoftware({ p }: { p: Pagina }) {
-  const socio = SOCIO.escalones[0];
   return (
     <>
       <section className="max-w-6xl mx-auto px-4 sm:px-6 pb-14">
@@ -53,7 +53,7 @@ export function BloquesSoftware({ p }: { p: Pagina }) {
             </li>
           ))}
         </ul>
-        <p className="mt-4 text-[15px]"><b>{SOCIO.nombre}:</b> {SOCIO.resumen} Desde {pesos(socio.desde)} de compras al mes, {socio.etiqueta.toLowerCase()}. <Link href="/precios" className="text-teal-700 underline underline-offset-4">Ver todos los planes</Link></p>
+        <p className="mt-4 text-[15px]"><b>Pruébalo antes de pagar:</b> {PRUEBA_DIAS} días gratis con tu droguería, sin tarjeta. <Link href="/prueba?origen=software" className="text-teal-700 underline underline-offset-4">Crear mi prueba</Link> · <Link href="/precios" className="text-teal-700 underline underline-offset-4">Ver todos los planes</Link></p>
       </section>
 
       <section className="max-w-6xl mx-auto px-4 sm:px-6 pb-14">

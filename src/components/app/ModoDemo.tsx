@@ -4,6 +4,7 @@ import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { pesos } from "@/lib/formato";
 import { wa } from "@/lib/sitio";
+import { PRUEBA_DIAS } from "@/lib/prueba-comun";
 
 // Embudo dentro de la droguería de demostración: barra fija con la oferta, un recorrido de 3 pasos que guía al
 // visitante a lo que vende (caja, vencimientos, INVIMA), un aviso después de cada venta y una oferta al terminar el
@@ -60,7 +61,7 @@ export function ModoDemo({ rol, precio, garantia }: { rol: string; precio: numbe
     const clic = (ev: MouseEvent) => {
       const a = (ev.target as HTMLElement | null)?.closest?.("a");
       const h = a?.getAttribute("href") ?? "";
-      if (h.startsWith("/contratar")) evento("contratar", h);
+      if (h.startsWith("/contratar") || h.startsWith("/prueba")) evento("contratar", h); // la prueba gratis también es intención de compra
       else if (/wa\.me|whatsapp/i.test(h)) evento("whatsapp", ruta);
     };
     document.addEventListener("click", clic, true);
@@ -112,7 +113,8 @@ export function ModoDemo({ rol, precio, garantia }: { rol: string; precio: numbe
           <span data-compra className="md:hidden"> Desde <b className="num">{pesos(precio)}</b>/mes.</span>
         </p>
         <a href={msjWa} className="hidden lg:inline-flex ml-auto h-9 items-center rounded-lg px-3 text-sm font-semibold border-2 border-[#0b1f33]/30 hover:border-[#0b1f33] shrink-0">WhatsApp</a>
-        <Link href="/contratar?plan=pro&origen=demo" data-compra className="ml-auto lg:ml-0 h-9 inline-flex items-center rounded-lg px-4 text-sm font-bold bg-[#0b1f33] text-white hover:bg-black shrink-0">Contratar ahora</Link>
+        <Link href="/contratar?plan=pro&origen=demo" data-compra className="hidden lg:inline-flex h-9 items-center rounded-lg px-3 text-sm font-semibold border-2 border-[#0b1f33]/30 hover:border-[#0b1f33] shrink-0">Contratar</Link>
+        <Link href="/prueba?origen=demo-barra" data-compra className="ml-auto lg:ml-0 h-9 inline-flex items-center rounded-lg px-4 text-sm font-bold bg-[#0b1f33] text-white hover:bg-black shrink-0"><span className="sm:hidden">Prueba gratis</span><span className="hidden sm:inline">Probar gratis con mi droguería</span></Link>
       </div>
 
       {/* Recorrido de 3 pasos. */}
@@ -139,7 +141,8 @@ export function ModoDemo({ rol, precio, garantia }: { rol: string; precio: numbe
                   );
                 })}
               </ol>
-              <Link href="/contratar?plan=pro&origen=demo" data-compra className="mt-3 btn-cta h-11 w-full">{hechos === pasos.length ? "Lo quiero en mi droguería" : "Ya me convenció: contratar"}</Link>
+              <Link href="/prueba?origen=demo-guia" data-compra className="mt-3 btn-cta h-11 w-full">{hechos === pasos.length ? "Probarlo gratis en mi droguería" : "Ya me convenció: crear mi droguería"}</Link>
+              <p className="mt-1.5 text-center text-xs text-white/60">{PRUEBA_DIAS} días gratis, sin tarjeta</p>
             </div>
           ) : (
             <button onClick={() => { setAbierta(true); actualizar((x) => ({ ...x, cerrada: false })); }} className="rounded-full bg-[#0b1f33] text-white h-11 px-4 font-semibold shadow-lg">
@@ -154,7 +157,7 @@ export function ModoDemo({ rol, precio, garantia }: { rol: string; precio: numbe
         <div role="status" className="fixed z-40 bottom-20 left-3 right-3 sm:right-auto lg:left-[248px] sm:max-w-md rounded-2xl bg-emerald-600 text-white p-4 shadow-[0_24px_48px_-20px_rgba(0,0,0,.7)]">
           <p className="font-semibold leading-snug">{aviso}</p>
           <div className="mt-3 flex gap-2">
-            <Link href="/contratar?plan=pro&origen=demo-venta" data-compra className="h-10 inline-flex items-center rounded-lg px-4 font-bold bg-white text-emerald-800">Quiero esto en mi droguería</Link>
+            <Link href="/prueba?origen=demo-venta" data-compra className="h-10 inline-flex items-center rounded-lg px-4 font-bold bg-white text-emerald-800">Probarlo con mis productos</Link>
             <button onClick={() => setAviso(null)} className="h-10 px-3 text-white/85 hover:text-white">Seguir probando</button>
           </div>
         </div>
@@ -175,9 +178,10 @@ export function ModoDemo({ rol, precio, garantia }: { rol: string; precio: numbe
             <p className="mt-5 text-white/70 text-sm">Desde</p>
             <p className="num font-cond text-[48px] leading-none" style={{ fontWeight: 700 }}>{pesos(precio)}<span className="text-lg font-sans text-white/70" style={{ fontWeight: 400 }}> / mes</span></p>
             <div className="mt-6 grid sm:grid-cols-2 gap-2">
-              <Link href={`/contratar?plan=pro&origen=demo-${oferta}`} className="btn-cta h-14 text-lg">Contratar ahora</Link>
+              <Link href={`/prueba?origen=demo-${oferta}`} className="btn-cta h-14 text-lg">Probar {PRUEBA_DIAS} días gratis</Link>
               <a href={msjWa} className="btn-vidrio h-14">Hablar por WhatsApp</a>
             </div>
+            <p className="mt-2 text-center text-[15px] text-white/75">Con tu droguería y tus productos, sin tarjeta. <Link href={`/contratar?plan=pro&origen=demo-${oferta}`} className="underline underline-offset-4 hover:text-white">¿Ya decidiste? Contrata ahora</Link></p>
             {datos ? <p className="mt-4 rounded-xl bg-white/10 p-3 text-center text-[15px]">Ya tenemos tus datos, {datos.nombre?.split(" ")[0] || "listo"}: te escribimos al WhatsApp para dejar <b>{datos.drogueria}</b> facturando esta semana.</p> : <DatosContacto />}
             <form method="dialog" className="mt-4 text-center"><button className="text-white/65 hover:text-white underline underline-offset-4">Seguir probando la demo</button></form>
           </div>

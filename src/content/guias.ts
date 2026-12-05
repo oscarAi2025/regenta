@@ -449,7 +449,7 @@ export const GUIAS: Guia[] = [
         "Registro sanitario en la ficha y cruce con las alertas del INVIMA.",
         "Pedido sugerido con tus ventas." ] },
     ],
-    preguntas: [["¿Cuánto cuesta Regenta?", "Esencial $89.900 al mes y Pro $139.900 sin asociarte; como socio de Farmagenéricos Colombia, a mitad de precio o gratis según tus compras. Detalle en la página de tarifas."]],
+    preguntas: [["¿Cuánto cuesta Regenta?", "Esencial $89.900 al mes y Pro $139.900, con certificado digital y habilitación DIAN incluidos. Antes de pagar puedes usarlo 14 días gratis con tu droguería, sin tarjeta. Detalle en la página de tarifas."]],
     fuentes: [],
     relacionadas: ["pos-electronico-drogueria-dian", "inventario-por-lotes-drogueria"],
     cta: { titulo: "Pruébala antes de pagar", texto: "Entra a la demo de Regenta en un clic, sin registro, y mira con datos de 8 semanas qué te dice de pedido, vencimientos y alertas." },

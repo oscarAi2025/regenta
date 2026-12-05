@@ -69,7 +69,7 @@ export default async function VisitasDemo({ searchParams }: { searchParams: Prom
             <h2 className="titulo text-xl">Embudo de la web (personas)</h2>
             <p className="text-sm text-muted -mt-2">Sin el equipo ni las pruebas: no cuentan los navegadores que entraron a esta consola (o abrieron la web con ?interno=1) ni los pagos marcados como prueba.</p>
             <div className="grid grid-cols-2 lg:grid-cols-6 gap-3">
-              {paso("Llegan a la web", base, "páginas de venta")}{paso("Tocan «Probar»", p("demo"))}{paso("Tocan «Contratar»", p("contratar"))}
+              {paso("Llegan a la web", base, "páginas de venta")}{paso("Tocan «Probar»", p("demo"))}{paso("Tocan «Contratar» o «Prueba gratis»", p("contratar"))}
               {paso("Tocan WhatsApp", p("whatsapp"))}{paso("Pagos iniciados", d.pagos.iniciados, "todas las vías")}{paso("Pagos aprobados", d.pagos.aprobados, d.pagos.iniciados ? `${Math.round((d.pagos.aprobados / d.pagos.iniciados) * 100)} % de los iniciados` : "—")}
             </div>
             <div className="grid md:grid-cols-2 gap-3"><Grupo t="Páginas por donde llegan" filas={d.paginas} /><Grupo t="Botones que tocan" filas={d.botones} /></div>

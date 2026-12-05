@@ -60,6 +60,8 @@ export const EVENTOS: Record<string, string> = {
   renovacion_cancelada: "Canceló la renovación automática", plan_cambiado: "Cambio de plan", cupo_documentos: "Cliente al 90 % de su cupo de documentos",
   cargo_documentos: "Cargo por documentos adicionales", resolucion_por_vencer: "Numeración DIAN por vencer o agotarse", documento_rechazado: "La DIAN rechazó un documento", soporte_pendiente: "Compras sin documento soporte",
   anexo13_pendiente: "Informe mensual de control especial (Anexo 13) pendiente",
+  prueba_bienvenida: "Empezó su prueba gratis con su droguería: llámalo hoy", prueba_por_terminar: "Prueba gratis por terminar: llámalo para cerrar",
+  prueba_terminada: "Terminó la prueba gratis sin pagar: cuenta en modo consulta", demo_vuelve: "Volvió a la demo: llámalo ahora",
   embudo_1: "Embudo: toca el correo 1 (día 1)", embudo_2: "Embudo: toca el correo 2 (día 3)", embudo_3: "Embudo: toca el correo 3 (día 6)",
   embudo_4: "Embudo: toca el correo 4 (día 10)", embudo_5: "Embudo: toca el correo 5 (día 15)",
 };
@@ -67,7 +69,7 @@ const ETIQUETAS: Record<string, string> = {
   nombre: "Nombre", drogueria: "Droguería", empresa: "Empresa", ciudad: "Ciudad", telefono: "Celular", email: "Correo", cajas: "Cajas", mensaje: "Mensaje",
   origen: "Origen", acepta_correos: "Acepta correos", plan: "Plan", periodo: "Periodo", monto: "Monto", proveedor: "Medio de pago", nit: "NIT",
   referencia: "Referencia", vence: "Vence", documento: "Documento", prefijo: "Prefijo", motivo: "Motivo", mes: "Mes", documentos: "Documentos",
-  cupo: "Cupo", para: "Correo del cliente", horas: "Horas esperando", empresa_id: "Id de empresa",
+  cupo: "Cupo", hasta: "Prueba hasta", visitas: "Visitas a la demo", historial: "Visitas anteriores", ahora: "Ahora", para: "Correo del cliente", horas: "Horas esperando", empresa_id: "Id de empresa",
 };
 function avisoInterno(d: Datos): Correo {
   const titulo = EVENTOS[txt(d.evento)] ?? txt(d.evento, "Evento");
@@ -197,6 +199,30 @@ export const PLANTILLAS = {
     parrafos: [`${hola(d.nombre)}, la cuenta de <b>${esc(txt(d.empresa, "tu droguería"))}</b> en Regenta está suspendida. Tus datos siguen guardados.`, "Escríbenos por WhatsApp y la reactivamos. Si prefieres una copia completa de tus datos (productos, ventas, clientes y documentos DIAN), pídela por el mismo medio."],
     boton: { texto: "Escribir por WhatsApp", href: wa(`Hola, quiero reactivar la cuenta de ${txt(d.empresa, "mi droguería")} en Regenta.`) } }) }),
 
+  prueba_bienvenida: (d: Datos): Correo => ({ asunto: `Tu prueba gratis de Regenta${d.empresa ? ` para ${d.empresa}` : ""} está lista`, ...marco({
+    previa: "14 días con tu droguería, sin tarjeta. Así empiezas hoy.", titulo: primer(d.nombre) ? `${primer(d.nombre)}, tu droguería ya está en Regenta` : "Tu droguería ya está en Regenta",
+    parrafos: [`Tienes Regenta Pro completo${d.empresa ? ` para <b>${esc(d.empresa)}</b>` : ""}${d.hasta ? ` hasta el <b>${esc(d.hasta)}</b>` : ""}, sin tarjeta y sin compromiso.`,
+      "<b>1.</b> Carga tus productos desde un Excel o búscalos en el catálogo de casi 10.000 productos y pones tu precio.",
+      "<b>2.</b> Recibe tu inventario por lote y fecha de vencimiento.",
+      "<b>3.</b> Haz ventas de prueba en la caja: salen marcadas como PRUEBA y no van a la DIAN, así sigues facturando con tu programa actual mientras decides.",
+      "Si te quedas, activas tu plan y todo lo que cargaste sigue ahí; tramitamos tu habilitación ante la DIAN sin costo adicional."],
+    boton: { texto: "Entrar a mi droguería", href: url("/entrar", "prueba_bienvenida") },
+    despues: ["¿Quieres que te carguemos los productos? Escríbenos por WhatsApp y lo hacemos contigo."] }) }),
+
+  prueba_por_terminar: (d: Datos): Correo => ({ asunto: `Tu prueba de Regenta termina el ${d.hasta ?? "pronto"}`, ...marco({
+    previa: "Activa tu plan y sigue con todo lo que cargaste.", titulo: "Tu prueba gratis termina pronto",
+    parrafos: [`${hola(d.nombre)}, la prueba gratis de Regenta${d.empresa ? ` para <b>${esc(d.empresa)}</b>` : ""} termina el <b>${esc(txt(d.hasta, "próximo día"))}</b>.`,
+      "Activa tu plan y sigues con tus productos, inventario y usuarios tal como están. Sin permanencia: cancelas cuando quieras."],
+    boton: { texto: "Activar mi plan", href: url(`/contratar?plan=${encodeURIComponent(String(d.plan_id ?? "pro"))}&renovar=1`, "prueba_por_terminar") },
+    despues: ["Si aún no te decides, escríbenos y lo vemos juntos con tus productos."] }) }),
+
+  prueba_terminada: (d: Datos): Correo => ({ asunto: "Terminó tu prueba de Regenta: tus datos siguen guardados", ...marco({
+    previa: "Activa tu plan y vuelves en minutos con todo lo que cargaste.", titulo: "Terminó tu prueba gratis",
+    parrafos: [`${hola(d.nombre)}, terminó la prueba gratis de Regenta${d.empresa ? ` para <b>${esc(d.empresa)}</b>` : ""}. Tus productos, inventario y usuarios siguen guardados.`,
+      "Activa tu plan con <b>este mismo correo</b> y la cuenta vuelve sola al aprobarse el pago, con todo lo que cargaste."],
+    boton: { texto: "Activar mi plan", href: url(`/contratar?plan=${encodeURIComponent(String(d.plan_id ?? "pro"))}&renovar=1`, "prueba_terminada") },
+    despues: ["Mientras tanto la cuenta queda en modo consulta: entra con tu correo y contraseña para activarla o descargar una copia de tus datos."] }) }),
+
   habilitado: (d: Datos): Correo => ({ asunto: "Ya facturas electrónicamente ante la DIAN con Regenta", ...marco({
     previa: "Tu habilitación quedó lista: tu caja ya emite documentos válidos.", titulo: "¡Habilitación lista!",
     parrafos: [`${hola(d.nombre)}, la facturación electrónica de <b>${esc(txt(d.empresa, "tu droguería"))}</b> quedó habilitada ante la DIAN. Desde ya, cada venta sale con su documento electrónico válido (tiquete POS o factura).`,
@@ -277,11 +303,11 @@ export const PLANTILLAS = {
     parrafos: ["El programa de la tienda de la esquina no sabe de lotes, vencimientos ni alertas sanitarias. Te dejamos los 12 criterios que usamos como distribuidor para elegir software de droguería."],
     boton: { texto: "Leer los 12 criterios", href: url("/guias/como-elegir-software-drogueria", "embudo_3") }, baja: String(d.baja) }) }),
 
-  embudo_4: (d: Datos): Correo => ({ asunto: "Precios claros (y la forma de tenerlo gratis)", ...marco({
+  embudo_4: (d: Datos): Correo => ({ asunto: "Precios claros (y pruébalo gratis antes)", ...marco({
     previa: "Certificado digital incluido. Sin permanencia.", titulo: "Lo que cuesta Regenta",
     parrafos: ["Esencial $89.900 y Pro $139.900 al mes, con certificado digital y habilitación DIAN incluidos, sin instalación y sin permanencia. Pagando el año, 2 meses gratis.",
-      "Y si le compras a Farmagenéricos Colombia, con el Plan Socio Regenta te sale a mitad de precio o gratis."],
-    boton: { texto: "Ver planes", href: url("/precios", "embudo_4") }, baja: String(d.baja) }) }),
+      "Antes de pagar puedes usarlo 14 días gratis con tu propia droguería, sin tarjeta: cargas tus productos, vendes y ves tus cifras."],
+    boton: { texto: "Probar 14 días gratis", href: url("/prueba", "embudo_4") }, baja: String(d.baja) }) }),
 
   embudo_5: (d: Datos): Correo => ({ asunto: "¿Lo vemos juntos en 15 minutos?", ...marco({
     previa: "Te mostramos Regenta con tus productos.", titulo: primer(d.nombre) ? `${primer(d.nombre)}, ¿lo vemos juntos?` : "¿Lo vemos juntos?",

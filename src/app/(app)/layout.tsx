@@ -10,6 +10,7 @@ import { BotonBuscar } from "@/components/app/BotonBuscar";
 import { iaActiva } from "@/lib/ia/claude";
 import { AvisoPermiso } from "@/components/app/AvisoPermiso";
 import { AvisoPlan } from "@/components/app/AvisoPlan";
+import { AvisoPrueba } from "@/components/app/AvisoPrueba";
 import Link from "next/link";
 import { ModoDemo } from "@/components/app/ModoDemo";
 import { GARANTIA, PRECIO_DESDE } from "@/lib/oferta";
@@ -29,7 +30,8 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       (select to_char(max(vence), 'DD/MM/YYYY') from pagos_suscripcion where empresa_id = e.id and estado = 'aprobado') vence,
       exists (select 1 from pagos_suscripcion where empresa_id = e.id and estado = 'aprobado' and proveedor = 'stripe' and suscripcion is not null
         and not coalesce((detalle ->> 'cancelada')::boolean or (detalle ->> 'cancelar_al_final')::boolean, false)) autorenueva,
-      (select coalesce(sum(monto), 0) from cargos_documentos where empresa_id = e.id and estado = 'pendiente')::float cargos
+      (select coalesce(sum(monto), 0) from cargos_documentos where empresa_id = e.id and estado = 'pendiente')::float cargos,
+      to_char(e.prueba_hasta, 'DD/MM/YYYY') prueba_hasta, e.prueba_hasta - (now() at time zone 'America/Bogota')::date prueba_dias
     from empresas e where e.id = $1`, [s.empresa])).rows[0];
   if (!emp) redirect("/entrar");
   const rol = { dueno: "Dueño", admin: "Administrador", cajero: "Cajera", bodeguero: "Bodega", vendedor: "Vendedor" }[s.rol];
@@ -58,6 +60,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
             <Link href="/admin/clientes" className="underline">Volver a la consola</Link>
           </p>
         )}
+        {!emp.demo && emp.prueba_hasta && emp.dias === null && <AvisoPrueba rol={s.rol} dias={Number(emp.prueba_dias)} hasta={emp.prueba_hasta} plan={emp.plan} />}
         {!emp.demo && <AvisoPlan rol={s.rol} dias={emp.dias === null ? null : Number(emp.dias)} vence={emp.vence} autorenueva={emp.autorenueva} plan={emp.plan} cargos={emp.cargos} />}
         <AvisoPermiso />
         <div className="pb-24">{children}<MarcaRender /></div>

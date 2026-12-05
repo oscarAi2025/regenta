@@ -38,7 +38,7 @@ export default function PorQue() {
           </section>
           <section>
             <h2 className="font-cond text-[34px] leading-tight" style={{ fontWeight: 700 }}>Y nos conviene que te vaya bien</h2>
-            <p className="mt-3">Si tu droguería vende más y bota menos, nos compra mejor. Por eso existe el <Link href="/precios#socio" className="text-cruz underline">Plan Socio Farmagenéricos</Link>: si nos compras, Regenta te puede salir gratis.</p>
+            <p className="mt-3">Si tu droguería vende más y bota menos, al sector le va mejor. Por eso Regenta no te ata a ningún proveedor: compras a quien quieras y tus datos son solo tuyos.</p>
           </section>
           <section className="rounded-2xl fondo-hero text-white p-6">
             <p className="font-cond text-[30px] leading-tight" style={{ fontWeight: 700 }}>Compruébalo tú: entra a la demo y mira lo que Regenta le dice a una droguería con 8 semanas de ventas.</p>

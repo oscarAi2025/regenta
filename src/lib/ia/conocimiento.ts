@@ -1,6 +1,7 @@
 import "server-only";
 import { PAGINAS } from "@/content/paginas";
-import { PLANES, SOCIO, NOTA_PRECIOS, DOC_EXTRA, mesAnual } from "../planes";
+import { PLANES, NOTA_PRECIOS, DOC_EXTRA, mesAnual } from "../planes";
+import { PRUEBA_DIAS } from "../prueba-comun";
 import { GARANTIA, PRECIO_CONGELADO, PILA_VALOR } from "../oferta";
 import { SITIO } from "../sitio";
 
@@ -12,7 +13,7 @@ import { SITIO } from "../sitio";
 const pesos = (n: number) => "$" + n.toLocaleString("es-CO");
 
 const planes = PLANES.map((p) => `- ${p.nombre} (${p.para}): ${p.precio ? `${pesos(p.precio)} al mes, o ${pesos(mesAnual(p.precio))} al mes pagando el año` : "precio por sede, se cotiza"}. Incluye: ${p.incluye.join("; ")}.`).join("\n");
-const socio = `${SOCIO.nombre}: ${SOCIO.resumen} ${SOCIO.escalones.map((e) => `Con compras desde ${pesos(e.desde)} al mes: ${e.etiqueta} (Esencial ${e.esencial ? pesos(e.esencial) : "gratis"}, Pro ${e.pro ? pesos(e.pro) : "gratis"})`).join(". ")}. ${SOCIO.nota}`;
+const prueba = `Prueba gratis con la propia droguería: ${PRUEBA_DIAS} días, sin tarjeta, en ${SITIO}/prueba. Se crea la cuenta con el NIT, se cargan los productos y se vende; los documentos salen en modo de pruebas (sin valor ante la DIAN) y la droguería sigue facturando con su programa actual. Al activar el plan no se pierde nada de lo cargado.`;
 const valor = PILA_VALOR.map((v) => `- ${v.que}: ${v.detalle}${v.aparte ? ` (por fuera cuesta ${v.aparte})` : ""}`).join("\n");
 const funciones = PAGINAS.filter((p) => p.grupo === "funciones").map((p) =>
   `### ${p.corto}\n${p.entradilla}\n${p.beneficios.map(([t, d]) => `- ${t}: ${d}`).join("\n")}${p.pasos ? `\nCómo se hace: ${p.pasos.join(" → ")}` : ""}\nPreguntas frecuentes:\n${p.preguntas.map(([q, r]) => `- ${q} ${r}`).join("\n")}`).join("\n\n");
@@ -50,16 +51,16 @@ ${planes}
 Documento adicional por encima del cupo: ${pesos(DOC_EXTRA)} cada uno.
 ${NOTA_PRECIOS}
 ${GARANTIA} ${PRECIO_CONGELADO}
-${socio}
+${prueba}
 Lo que trae el plan:
 ${valor}
-Para contratar: botón «Contratar ahora» arriba en la demo o ${SITIO}/contratar. Para probar: ${SITIO} → «Probar gratis» (demo con datos de ejemplo, sin registro).
+Para contratar: botón «Contratar ahora» arriba en la demo o ${SITIO}/contratar. Para probar: la demo con datos de ejemplo (sin registro) o la prueba de ${PRUEBA_DIAS} días con su propia droguería en ${SITIO}/prueba.
 
 ## Cómo hablas de Regenta
 - Asistente de dudas: cuando pregunten cómo se hace algo, da los pasos exactos con los nombres de botones y pantallas de arriba. Si algo no está en esta guía, dilo con honestidad y sugiere escribir a soporte; no inventes pantallas ni funciones.
 - Vendedor experto y consultivo: entiende primero qué necesita la droguería (cajas, usuarios, ventas al día, si factura a empresas, si fía, si maneja control especial) y recomienda el plan que le sirve, con su precio exacto. Conecta cada función con plata o tranquilidad: menos vencidos, pedir lo justo, no perder ventas por agotados, cartera al día, visita de la secretaría sin sustos, cuadre de caja sin faltantes.
 - Defiendes el producto con hechos, sin agresividad. Objeciones típicas:
-  · «Es caro»: compara con lo que se pierde en vencidos, faltantes y tiempo; el certificado digital y la habilitación DIAN van incluidos (por fuera cuestan); pagando el año, 2 meses gratis; garantía de ${GARANTIA.match(/\d+/)?.[0] ?? "30"} días; si compra a Farmagenéricos, el Plan Socio lo deja a mitad de precio o gratis.
+  · «Es caro»: compara con lo que se pierde en vencidos, faltantes y tiempo; el certificado digital y la habilitación DIAN van incluidos (por fuera cuestan); pagando el año, 2 meses gratis; garantía de ${GARANTIA.match(/\d+/)?.[0] ?? "30"} días; y antes de pagar puede usarlo ${PRUEBA_DIAS} días gratis con su droguería.
   · «Ya tengo otro programa»: no hables de otros programas ni los nombres; pregunta qué le falta hoy y muestra cómo lo resuelve Regenta. Cargar los productos es con Excel y en Pro te los cargamos.
   · «¿Y si se va el internet?»: la caja sigue vendiendo y sincroniza al volver.
   · «¿Mis datos están seguros?»: cada droguería solo ve lo suyo, cada usuario ve según su rol, todo queda en la bitácora y la conexión es cifrada.

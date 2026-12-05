@@ -817,3 +817,24 @@ De 8 visitas a la demo, 3 hicieron una venta; ninguna deja forma de contactarla.
 - [x] «Adjuntar este archivo a la compra N.º X» cuando sí está registrada
 - [x] Pruebas: npm test 119+75, compras-factura 82, compras 125, compra-adjunto 25, endpoints 2.821, auditoría 13
 - [ ] Oscar pega db/produccion/bloque11-060.sql en Supabase (hasta entonces la base sigue bloqueando el mismo número con otra fecha)
+
+## 05/12/2026 · Cierre de ventas (Oscar: «demos que se animan y no contratan»)
+Datos (consola, 7 días): 155 llegan → 10 «Probar» → 1 «Contratar» → 0 WhatsApp → 0 pagos. 4 prospectos dejaron datos y van
+por su 4.ª visita (Jeshua 46 min, pharmavital 1 h 18 min) sin un paso siguiente. Causa: para usar Regenta con su droguería hay
+que pagar antes; cambiar de software da miedo; el Plan Socio ata el precio al mayorista.
+- [x] S1 Quitar el Plan Socio de la web pública (precios, contratar, portada, por qué Regenta, bloques, pie, guías, IA y correo
+      del embudo). Se queda en planes.ts para la consola y el portal de droguerías.
+- [x] P1 Migración 061: empresas.prueba_hasta (db/produccion/bloque12-061.sql para pegar en Supabase ANTES de publicar)
+- [x] P2 /prueba + /api/prueba: crea la droguería con su NIT (plan Pro, numeraciones de prueba), su usuario dueño con
+      contraseña y entra al momento. Sin tarjeta. Prospecto + aviso a gerencia. Límite por IP, NIT y correo únicos.
+- [x] P3 Franja en la app: días que quedan y «Activar mi plan» (contratar con renovar=1 queda ligado a su droguería)
+- [x] P4 Tarea: a 3 días del fin aviso al dueño y a gerencia; al terminar pasa a modo consulta (suspensión «impago»),
+      que se levanta sola al pagar; el pago borra prueba_hasta
+- [x] P5 Salidas a la prueba desde la demo (barra y ofertas), portada, precios y contratar
+- [x] R1 Aviso a gerencia cuando alguien vuelve a la demo (2.ª visita en adelante, uno por persona y día), con sus datos
+      si ya los dejó y el historial de visitas
+- [x] C1 Sección «Cámbiate sin dejar de facturar» (portada y precios) y sus preguntas frecuentes
+- [x] V Verificación local: typecheck, build, npm test (194/194), e2e prueba (34/34), embudo, pagos, caja, facturación,
+      demo-visitas, modo-consulta, operación, app-android, web-embudo y admin en verde. gestion (recursos externos bloqueados
+      en el contenedor) e ia (necesita la llave real de Anthropic) no se pueden correr aquí.
+- [ ] Oscar pega db/produccion/bloque12-061.sql en Supabase → push → verificar /prueba en producción

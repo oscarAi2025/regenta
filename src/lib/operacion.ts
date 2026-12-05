@@ -5,6 +5,7 @@ import { sinRLS } from "./db";
 import { encolar } from "./correo";
 import { CUPO_DOCS, DOC_EXTRA, limite } from "./planes";
 import { datosQr } from "./pagos";
+import { PRUEBA_AVISO_DIAS } from "./prueba-comun";
 
 // Tareas de operación que corren con la tarea programada: suscripciones vencidas (aviso y suspensión), numeraciones
 // DIAN por vencer o agotarse, y documentos rechazados por la DIAN. Cada correo lleva una clave única: aunque la tarea
@@ -39,6 +40,31 @@ export async function revisarSuscripciones() {
       if (suspender) suspendidas++;
     }
     return { vencidas: filas.length, suspendidas, avisos };
+  });
+}
+
+/** Pruebas gratis (sin pago): aviso al dueño (y a la gerencia) PRUEBA_AVISO_DIAS días antes del fin y, al día siguiente
+ *  del último día, la cuenta pasa a modo consulta (suspensión «impago»): pagar la reactiva sola con todo lo cargado. */
+export async function revisarPruebas() {
+  return sinRLS(async (c) => {
+    const filas = (await c.query(`
+      select e.id, e.plan, coalesce(e.nombre_comercial, e.razon_social) nombre, to_char(e.prueba_hasta, 'DD/MM/YYYY') hasta,
+             e.prueba_hasta - (now() at time zone 'America/Bogota')::date dias
+      from empresas e
+      where e.prueba_hasta is not null and not e.demo and e.estado = 'activa'
+        and e.prueba_hasta - (now() at time zone 'America/Bogota')::date <= $1
+        and not exists (select 1 from pagos_suscripcion p where p.empresa_id = e.id and p.estado = 'aprobado' and p.vence >= current_date)`, [PRUEBA_AVISO_DIAS])).rows as
+      { id: string; plan: string; nombre: string; hasta: string; dias: number }[];
+    let avisos = 0, terminadas = 0;
+    for (const f of filas) {
+      const termino = Number(f.dias) < 0;
+      if (termino) { await c.query(`update empresas set estado = 'suspendida', suspension = 'impago' where id = $1 and estado = 'activa'`, [f.id]); terminadas++; }
+      for (const d of await duenos(c, f.id))
+        if (await encolar(c, termino
+          ? { clave: `prueba:${f.id}:terminada:${d.email}`, para: d.email, plantilla: "prueba_terminada", empresa: f.id, datos: { nombre: d.nombre, empresa: f.nombre, hasta: f.hasta, plan_id: f.plan } }
+          : { clave: `prueba:${f.id}:por-terminar:${d.email}`, para: d.email, plantilla: "prueba_por_terminar", empresa: f.id, datos: { nombre: d.nombre, empresa: f.nombre, hasta: f.hasta, plan_id: f.plan } })) avisos++;
+    }
+    return { pruebas: filas.length, terminadas, avisos };
   });
 }
 

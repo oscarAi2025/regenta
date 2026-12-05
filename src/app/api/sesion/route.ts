@@ -1,8 +1,8 @@
-import { NextResponse } from "next/server";
+import { NextResponse, after } from "next/server";
 import { sinRLS } from "@/lib/db";
 import { crearSesion, cerrarSesion, demoActiva, leerSesion, USUARIOS_DEMO, type Rol } from "@/lib/sesion";
 import { mismoOrigen } from "@/lib/api";
-import { crearVisita, visitaActual } from "@/lib/visitas-demo";
+import { avisarVuelta, crearVisita, visitaActual } from "@/lib/visitas-demo";
 
 /** Acceso de demostración con los usuarios sembrados (se apaga en producción sin REGENTA_DEMO=1). */
 export async function POST(req: Request) {
@@ -23,7 +23,10 @@ export async function POST(req: Request) {
   if (!m) return NextResponse.json({ error: "Usuario de demostración no encontrado" }, { status: 404 });
   await crearSesion({ uid, empresa: m.empresa_id, nombre: m.nombre, rol: m.rol as Rol });
   // Entrar a la demo desde /entrar también cuenta como visita (Consola → Visitas a la demo), igual que «Probar la demo».
-  if (!(await visitaActual())) await crearVisita(req, Object.entries(USUARIOS_DEMO).find(([, v]) => v === uid)?.[0] ?? "dueno");
+  if (!(await visitaActual())) {
+    const visita = await crearVisita(req, Object.entries(USUARIOS_DEMO).find(([, v]) => v === uid)?.[0] ?? "dueno");
+    try { after(() => avisarVuelta(visita)); } catch { await avisarVuelta(visita); } // prospecto conocido que vuelve: aviso a la gerencia
+  }
   return NextResponse.json({ ok: true, rol: m.rol });
 }
 

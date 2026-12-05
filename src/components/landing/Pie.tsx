@@ -17,7 +17,7 @@ export function Pie() {
           <p className="mt-3 max-w-xs">Software de facturación electrónica y gestión para droguerías, farmacias y distribuidoras farmacéuticas de Colombia, hecho por un distribuidor del sector.</p>
           <ul className="mt-4 grid gap-1.5">
             <li><Link href="/funciones" className={ENLACE}>Funciones</Link></li>
-            <li><Link href="/precios" className={ENLACE}>Tarifas y Plan Socio</Link></li>
+            <li><Link href="/precios" className={ENLACE}>Tarifas</Link></li>
             <li><Link href="/por-que-regenta" className={ENLACE}>Por qué Regenta</Link></li>
             <li><Link href="/en-los-medios" className={ENLACE}>Regenta en los medios</Link></li>
             <li><Link href="/contratar" className={ENLACE}>Contratar en línea</Link></li>

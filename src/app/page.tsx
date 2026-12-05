@@ -22,7 +22,8 @@ import { BarraOferta } from "@/components/landing/BarraOferta";
 import { GARANTIA_DIAS } from "@/lib/oferta";
 import { GUIAS } from "@/content/guias";
 import { PAGINAS } from "@/content/paginas";
-import { mesAnual, PLANES, SOCIO } from "@/lib/planes";
+import { mesAnual, PLANES } from "@/lib/planes";
+import { PRUEBA_DIAS } from "@/lib/prueba-comun";
 import { pesos } from "@/lib/formato";
 import { CORREO, LINKEDIN, PERFILES, SITIO, TELEFONO, wa } from "@/lib/sitio";
 
@@ -39,7 +40,7 @@ export const metadata: Metadata = {
 };
 
 const PREGUNTAS: [string, string][] = [
-  ["¿Puedo probarla antes de pagar?", `Sí, ahora mismo: «Probar la demo» te deja entrar a una droguería de ejemplo con 8 semanas de ventas, sin registrarte y sin tarjeta. Y al contratar tienes ${GARANTIA_DIAS} días de garantía: si no te sirve, te devolvemos lo que pagaste.`],
+  ["¿Puedo probarla antes de pagar?", `Sí, ahora mismo: «Probar la demo» te deja entrar a una droguería de ejemplo con 8 semanas de ventas, sin registrarte y sin tarjeta. Y si quieres probarla con tu droguería, creas la tuya y la usas ${PRUEBA_DIAS} días gratis, sin tarjeta, mientras sigues facturando con tu programa actual. Al contratar tienes ${GARANTIA_DIAS} días de garantía: si no te sirve, te devolvemos lo que pagaste.`],
   ["¿Qué hace la inteligencia artificial?", "Regenta IA responde en lenguaje normal con los datos de tu droguería (ventas, lotes, pedido sugerido, vencimientos, alertas) y te dice de dónde sale cada cifra. Además, Regenta calcula con tus ventas qué pedir y qué se te va a vencer, y te muestra tus prioridades del día."],
   ["¿Cómo funcionan las alertas del INVIMA?", "Regenta lee las alertas sanitarias de medicamentos del INVIMA y las cruza con tu inventario por lote, registro sanitario y nombre. Solo te avisa cuando algo te toca y guarda la constancia de la revisión."],
   ["¿Por qué Regenta y no otro programa?", "Porque lo hace un distribuidor farmacéutico que surte droguerías: conocemos los agotados, los vencidos y las visitas de la secretaría de salud desde adentro. Y porque, de 15 programas para droguerías que revisamos, ninguno ofrece cruzar las alertas del INVIMA con tu inventario."],
@@ -47,8 +48,8 @@ const PREGUNTAS: [string, string][] = [
   ["¿Ya se envía a la DIAN?", "Sí. Regenta ya emite ante la DIAN: la primera factura electrónica real fue aceptada el 9 de noviembre de 2026. Al contratar habilitamos tu NIT ante la DIAN, con el certificado digital incluido, y desde ahí cada documento sale con tu resolución y su CUFE. En la demostración la emisión es simulada y así lo dice en pantalla."],
   ["¿Sirve para distribuidoras farmacéuticas?", "Sí, para facturar a droguerías y empresas con NIT, vender por caja, dar crédito con plazo y llevar la cartera, con la bodega por lote y vencimiento. Hoy no maneja listas de precio por cliente, cupos de crédito ni preventa en ruta: si los necesitas, te lo decimos antes de que pagues."],
   ["¿Puedo vender pastillas sueltas?", "Sí: precio por caja y por unidad; el inventario descuenta unidades exactas del lote que vence antes, y la caja nunca vende un lote vencido."],
-  ["¿Cuánto cuesta?", `Esencial ${pesos(PLANES[0].precio!)} al mes y Pro ${pesos(PLANES[1].precio!)}. Con el ${SOCIO.nombre}, si le compras a Farmagenéricos Colombia, puede salirte gratis.`],
-  ["Ya tengo un programa de facturación, ¿cómo me cambio?", "Te pasamos tus productos e inventario en un día desde el Excel de tu programa actual (precios, existencias, lotes y vencimientos; en el plan Pro los cargamos nosotros). Sigues con tu sistema actual hasta que la DIAN apruebe Regenta, y te acompañamos en esa habilitación, incluida en tu plan. Cambias cuando la primera factura de Regenta es aceptada, y antes te ayudamos a guardar tus facturas pasadas: no pierdes nada."],
+  ["¿Cuánto cuesta?", `Esencial ${pesos(PLANES[0].precio!)} al mes y Pro ${pesos(PLANES[1].precio!)}. Puedes probarlo ${PRUEBA_DIAS} días gratis con tu droguería antes de pagar, sin tarjeta.`],
+  ["Ya tengo un programa de facturación, ¿cómo me cambio?", `Sin dejar de facturar. Primero pruebas Regenta ${PRUEBA_DIAS} días gratis con tu droguería: las ventas de prueba no van a la DIAN, así tu programa actual sigue facturando. Después te pasamos tus productos e inventario en un día desde el Excel de tu programa actual (precios, existencias, lotes y vencimientos; en el plan Pro los cargamos nosotros). Sigues con tu sistema actual hasta que la DIAN apruebe Regenta, y te acompañamos en esa habilitación, incluida en tu plan. Cambias cuando la primera factura de Regenta es aceptada, y antes te ayudamos a guardar tus facturas pasadas: no pierdes nada.`],
   ["¿Hay que instalar algo?", "No. Funciona en el navegador del computador de la caja, en una tableta o en el celular, y cada droguería solo ve sus datos."],
 ];
 
@@ -88,7 +89,7 @@ export default function Portada() {
               </p>
               <div className="mt-8 flex flex-wrap items-center gap-3">
                 <BotonDemo texto="Probar gratis ahora" className="btn-cta h-14 px-8 text-lg" />
-                <Link href="/contratar?plan=esencial&origen=hero" className="btn-vidrio h-14 px-6 text-lg">Contratar desde {pesos(PLANES[0].precio!)}</Link>
+                <Link href="/prueba?origen=hero" className="btn-vidrio h-14 px-6 text-lg">Usarlo {PRUEBA_DIAS} días con mi droguería</Link>
               </div>
               <ul className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-[15px] text-white/80">
                 {["Ya emite ante la DIAN", "Demo en 1 clic, sin registro", "Certificado y habilitación DIAN incluidos", `${GARANTIA_DIAS} días de garantía`].map((t) => <li key={t} className="flex gap-2"><span className="text-amber-300 font-bold" aria-hidden="true">✓</span>{t}</li>)}
@@ -277,7 +278,7 @@ export default function Portada() {
           </div>
         </section>
 
-        {/* Quien ya tiene programa: cómo se cambia sin detener la caja (la objeción más común). */}
+        {/* Quien ya tiene programa: cómo se cambia sin dejar de facturar (la objeción más común). */}
         <Testimonios />
         <Cambiate />
 
@@ -291,8 +292,8 @@ export default function Portada() {
         <section className="bg-surface border-y border-line">
           <div className="max-w-6xl mx-auto px-4 sm:px-6 py-16 lg:py-20">
             <div className="flex flex-wrap items-end justify-between gap-4">
-              <h2 className="font-cond text-[40px] sm:text-[52px] leading-[1]" style={{ fontWeight: 700 }}>Desde {pesos(PLANES[0].precio!)} al mes. O gratis.</h2>
-              <p className="text-muted max-w-md">Certificado digital y habilitación DIAN incluidos. Precios de lanzamiento, sin instalación ni permanencia. Con el {SOCIO.nombre}, si le compras a Farmagenéricos, puede salirte gratis.</p>
+              <h2 className="font-cond text-[40px] sm:text-[52px] leading-[1]" style={{ fontWeight: 700 }}>Desde {pesos(PLANES[0].precio!)} al mes. Pruébalo gratis primero.</h2>
+              <p className="text-muted max-w-md">Certificado digital y habilitación DIAN incluidos. Precios de lanzamiento, sin instalación ni permanencia. Antes de pagar, lo usas {PRUEBA_DIAS} días gratis con tus productos.</p>
             </div>
             <div className="mt-8"><IncluyeTodo /></div>
             <ul className="mt-8 grid md:grid-cols-3 gap-5">
@@ -306,12 +307,11 @@ export default function Portada() {
                   <div className="mt-6 grid gap-2">
                     {pl.precio ? <Link href={`/contratar?plan=${pl.id}`} className={`${pl.destacado ? "btn-cta" : "btn-oscuro"} h-12`}>Contratar {pl.nombre}</Link>
                       : <a href={wa("Hola, quiero cotizar Regenta plan Cadena para mi distribuidora o mis sedes.")} className="btn-oscuro h-12">Cotizar por WhatsApp</a>}
-                    <BotonDemo texto="Probar antes gratis" className={`${pl.destacado ? "btn-vidrio" : "btn-borde"} h-11 w-full`} />
+                    <Link href={`/prueba?origen=portada-${pl.id}`} className={`${pl.destacado ? "btn-vidrio" : "btn-borde"} h-11 w-full`}>Probar {PRUEBA_DIAS} días gratis</Link>
                   </div>
                 </li>
               ))}
             </ul>
-            <p className="mt-6 text-center"><Link href="/precios#socio" className="inline-block font-semibold text-teal-700 underline underline-offset-4">Ver cuánto pagas como socio de Farmagenéricos</Link></p>
           </div>
         </section>
 
@@ -344,6 +344,7 @@ export default function Portada() {
               <p className="mt-5 text-lg text-white/75 max-w-[28em]">Entra a la demo en un clic, o déjanos tus datos y te mostramos Regenta con tus propios productos en 20 minutos.</p>
               <div className="mt-8 flex flex-wrap gap-3">
                 <BotonDemo texto="Probar gratis ahora" className="btn-cta h-14 px-8 text-lg" />
+                <Link href="/prueba?origen=portada-cierre" className="btn-vidrio h-14 px-6 text-lg">Probar {PRUEBA_DIAS} días con mi droguería</Link>
                 <a href={WA} className="btn-vidrio h-14 px-6 text-lg">Hablar por WhatsApp</a>
               </div>
               <div data-compra data-google-play="cierre" className="mt-7 flex flex-wrap items-center gap-x-4 gap-y-2">

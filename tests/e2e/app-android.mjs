@@ -48,7 +48,7 @@ await p.getByRole("button", { name: /Carlos/ }).click();
 await p.waitForURL(/\/inicio/);
 const barra = p.getByRole("region", { name: "Estás en la demo" });
 ok(await barra.isVisible(), "app: la demo funciona (barra visible)");
-ok(!(await barra.getByRole("link", { name: "Contratar ahora" }).isVisible()), "app: sin «Contratar ahora» en la barra");
+ok(!(await barra.getByRole("link", { name: /Contratar|Prueba gratis|Probar gratis/ }).first().isVisible()), "app: sin enlaces de compra ni prueba en la barra");
 ok(!/\$\s?[\d.]+/.test(await barra.innerText()), "app: la barra no muestra precios", await barra.innerText());
 await p.goto(B + "/equipo"); await p.waitForLoadState("networkidle");
 const visibles = await p.locator('a[href^="/contratar"]').evaluateAll((as) => as.filter((a) => a.offsetParent !== null).length);
@@ -70,7 +70,7 @@ ok(new URL(w.url()).pathname === "/precios", "web: /precios se ve normal");
 await w.goto(B + "/entrar");
 ok(await w.getByText("Contrata Regenta").isVisible(), "web: «Contrata Regenta» visible en Entrar");
 await w.getByRole("button", { name: /Carlos/ }).click(); await w.waitForURL(/\/inicio/);
-ok(await w.getByRole("region", { name: "Estás en la demo" }).getByRole("link", { name: "Contratar ahora" }).isVisible(), "web: la demo mantiene «Contratar ahora»");
+ok(await w.getByRole("region", { name: "Estás en la demo" }).getByRole("link", { name: /Probar gratis con mi droguería/ }).isVisible(), "web: la demo mantiene la salida a la prueba gratis");
 await w.goto(B + "/eliminar-cuenta");
 ok(await w.locator("footer").isVisible() && !(await w.getByRole("link", { name: "Volver a Regenta" }).isVisible()), "web: /eliminar-cuenta con pie y sin «Volver a Regenta»");
 

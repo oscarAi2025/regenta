@@ -30,7 +30,7 @@ for (const [nombre, vp] of [["escritorio", { width: 1440, height: 900 }], ["celu
   await Promise.all([p.waitForURL(/\/inicio/), p.getByRole("dialog").getByRole("button", { name: "Entrar sin dejar mis datos" }).click()]);
   const barra = p.getByRole("region", { name: "Estás en la demo" });
   ok(await barra.isVisible(), `${nombre}: la demo muestra la barra de la oferta`);
-  ok(await barra.getByRole("link", { name: "Contratar ahora" }).isVisible(), `${nombre}: la barra tiene «Contratar ahora»`);
+  ok(await barra.getByRole("link", { name: /Prueba gratis|Probar gratis con mi droguería/ }).isVisible(), `${nombre}: la barra lleva a la prueba gratis con su droguería`);
   const guia = p.getByRole("complementary", { name: "Recorrido de la demo" });
   ok(await guia.isVisible(), `${nombre}: el recorrido de 3 pasos está visible`);
   if (nombre === "celular") ok(await guia.getByRole("button", { name: /Guía de la demo/ }).isVisible(), "celular: el recorrido empieza minimizado para no tapar la pantalla");
@@ -44,7 +44,7 @@ for (const [nombre, vp] of [["escritorio", { width: 1440, height: 900 }], ["celu
     await p.getByRole("button", { name: /Confirmar/ }).click();
     const aviso = p.getByRole("status").filter({ hasText: "tiquete POS electrónico" });
     await aviso.waitFor({ timeout: 8000 }).catch(() => {});
-    ok(await aviso.isVisible(), "escritorio: tras vender sale el aviso con «Quiero esto en mi droguería»");
+    ok(await aviso.isVisible(), "escritorio: tras vender sale el aviso con «Probarlo con mis productos»");
     await p.screenshot({ path: `${OUT}/demo-venta-${nombre}.png` });
   } else {
     // En el celular se marca la venta con el mismo evento que dispara la caja.
@@ -56,7 +56,7 @@ for (const [nombre, vp] of [["escritorio", { width: 1440, height: 900 }], ["celu
   const dlg = p.getByRole("dialog");
   await dlg.waitFor({ timeout: 8000 }).catch(() => {});
   ok(await dlg.isVisible(), `${nombre}: al completar el recorrido sale la oferta`);
-  ok(await dlg.getByRole("link", { name: "Contratar ahora" }).isVisible(), `${nombre}: la oferta lleva a contratar`);
+  ok(await dlg.getByRole("link", { name: "Probar 14 días gratis" }).isVisible() && await dlg.getByRole("link", { name: /Contrata ahora/ }).isVisible(), `${nombre}: la oferta lleva a la prueba gratis y a contratar`);
   await p.screenshot({ path: `${OUT}/demo-oferta-${nombre}.png` });
   await dlg.getByRole("button", { name: "Seguir probando la demo" }).click();
   ok(!(await dlg.isVisible()), `${nombre}: la oferta se cierra y deja seguir probando`);
@@ -66,7 +66,7 @@ for (const [nombre, vp] of [["escritorio", { width: 1440, height: 900 }], ["celu
   await p.waitForURL(/\/demo\/gracias/, { timeout: 10000 }).catch(() => {});
   ok(p.url().endsWith("/demo/gracias"), `${nombre}: al salir de la demo llega a la oferta, no a Entrar`, p.url());
   const g = await p.locator("main").innerText();
-  ok(/Contratar ahora/.test(g) && /Volver a la demo/.test(g), `${nombre}: la salida ofrece contratar o volver a la demo`);
+  ok(/Probar 14 días con mi droguería/.test(g) && /Contratar ahora/.test(g) && /Volver a la demo/.test(g), `${nombre}: la salida ofrece la prueba gratis, contratar o volver a la demo`);
   await p.screenshot({ path: `${OUT}/salida-${nombre}.png`, fullPage: true });
 
   // Contratar
