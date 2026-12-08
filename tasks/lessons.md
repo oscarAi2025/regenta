@@ -457,3 +457,7 @@
 - ia.mjs: el proceso de la prueba debe llevar el MISMO REGENTA_SESSION_SECRET que el servidor (firma el JWT del vendedor); si no, falla «al vendedor no se le ofrecen…» en falso. Correrla una sola vez por arranque: la segunda da 429 por el límite de preguntas.
 - Antes de recompilar, matar next-server (pkill -f next-server): si no, el nuevo arranque da EADDRINUSE y las pruebas corren contra la compilación vieja.
 - Bug real corregido: el recorrido de la demo tapaba «Importar productos» en escritorio. Ahora solo se abre solo en /inicio; en las demás pantallas queda recogido.
+
+## 08/12/2026 · Copias de seguridad independientes
+- Regla: los datos de los clientes siempre recuperables. Copia diaria verificada (restauración + conteo de filas), cifrada, en R2, fuera de Supabase. Ver tasks/copias-de-seguridad.md.
+- Al extraer URLs de un volcado COPY, cortar en cualquier espacio en blanco (las columnas van separadas por tabuladores).
