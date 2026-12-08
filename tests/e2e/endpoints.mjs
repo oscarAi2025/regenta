@@ -65,6 +65,7 @@ const R = [
   { m: "POST", p: "/api/activar", acceso: "publico", basura: true },
   { m: "POST", p: "/api/restablecer", acceso: "publico", basura: true },
   { m: "POST", p: "/api/demo", acceso: "publico", basura: true },
+  { m: "POST", p: "/api/prueba", acceso: "publico", basura: true },
   { m: "POST", p: "/api/web/evento", acceso: "publico", basura: true },
   { m: "GET", p: "/api/calentar", acceso: "publico" },
   { m: "POST", p: "/api/demo/evento", acceso: "sesion", basura: true },
