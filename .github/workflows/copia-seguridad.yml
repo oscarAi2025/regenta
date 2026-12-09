@@ -33,7 +33,10 @@ jobs:
       - name: Copia, prueba de restauración, cifrado y subida
         env:
           PRODUCTO: regenta
-          BACKUP_DATABASE_URL: ${{ secrets.BACKUP_DATABASE_URL }}
+          # Dirección del Session pooler de Supabase (sin contraseña; no es secreta). La contraseña va aparte en
+          # PGPASSWORD, así no hay que montar la URL a mano ni escapar caracteres raros.
+          BACKUP_DATABASE_URL: postgresql://postgres.dwjvwskgykcfxcbakiri@aws-1-sa-east-1.pooler.supabase.com:5432/postgres
+          PGPASSWORD: ${{ secrets.BACKUP_DATABASE_PASSWORD }}
           BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
           R2_ACCOUNT_ID: 35c02a2f36ab2ad1ae460bccd53f8201 # no es secreto: identifica la cuenta de Cloudflare
           R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
