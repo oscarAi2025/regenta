@@ -20,7 +20,7 @@ Los pega Oscar; nunca se escriben en el código ni en el chat.
 
 | Secreto | Qué es |
 |---|---|
-| `BACKUP_DATABASE_PASSWORD` | Contraseña de la base de Supabase (la misma que `DATABASE_PASSWORD` en Netlify). La dirección del Session pooler, sin contraseña, va escrita en el workflow porque no es secreta. |
+| `BACKUP_DATABASE_PASSWORD` | Contraseña del rol de solo lectura `copia_seguridad` (se crea con `scripts/rol-copia-seguridad.sql` en el SQL Editor de Supabase; la de `postgres` está en Netlify como secreto y no se puede leer, y no se toca). La dirección del Session pooler va escrita en el workflow porque no es secreta. |
 | `BACKUP_PASSPHRASE` | Frase larga para cifrar. **Guardarla en un sitio seguro fuera de GitHub**: sin ella las copias no se abren. |
 | `R2_ACCESS_KEY_ID` / `R2_SECRET_ACCESS_KEY` | Token de API de R2 con permiso de lectura y escritura **solo en el bucket de copias**. |
 
