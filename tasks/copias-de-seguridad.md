@@ -12,6 +12,8 @@ poder recuperarse. Hay dos capas:
    Staggio además copia cada archivo de cliente que está en fal (fotos, vídeos, resultados) en `staggio/archivos/`.
    Si algo falla (no restaura, no cuadra, un archivo no se pudo copiar) el workflow queda en rojo y GitHub avisa por correo.
 
+El ID de la cuenta de Cloudflare (35c02a2f…) y el bucket (`copias-clientes`) van en el propio workflow: no son secretos.
+
 ## Secretos del repositorio (GitHub → Settings → Secrets and variables → Actions)
 
 Los pega Oscar; nunca se escriben en el código ni en el chat.
@@ -20,9 +22,7 @@ Los pega Oscar; nunca se escriben en el código ni en el chat.
 |---|---|
 | `BACKUP_DATABASE_URL` | Cadena de conexión de Supabase del proyecto (Connect → **Session pooler**, con la contraseña de la base). |
 | `BACKUP_PASSPHRASE` | Frase larga para cifrar. **Guardarla en un sitio seguro fuera de GitHub**: sin ella las copias no se abren. |
-| `R2_ACCOUNT_ID` | ID de la cuenta de Cloudflare. |
 | `R2_ACCESS_KEY_ID` / `R2_SECRET_ACCESS_KEY` | Token de API de R2 con permiso de lectura y escritura **solo en el bucket de copias**. |
-| `R2_BUCKET` | Nombre del bucket (el mismo para los dos productos; cada uno usa su carpeta). |
 
 ## Recuperar datos (emergencia)
 
