@@ -473,3 +473,8 @@
   Con toISOString, de 7 p. m. a medianoche de Bogotá «ayer» en UTC sigue siendo hoy allí (producto-lote falló así).
 - Un control que recarga la página al cambiar (ElegirCaja) se prueba esperando la recarga (Promise.all con
   waitForEvent("load")); leerlo antes da el valor viejo 1 de cada 4 veces (cajas.mjs).
+- Cuelgue único de auditoria en /documentos/contingencias (el servidor no respondió en 30 s, 1 de 6): coincidió con un
+  checkpoint de Postgres de 18 s en el entorno. Una sonda de ~1.000 cargas por rol no lo reprodujo (0 lentas, 0 esperas
+  en la base). Si vuelve: misma sonda (medir cada goto y volcar pg_stat_activity) antes de tocar código.
+- Antes de cambiar un componente por un «fallo» visto en una prueba, demostrar el fallo con una prueba que falle con el
+  código viejo (el supuesto parpadeo del selector de caja no existía; se deshizo el cambio).
