@@ -5,7 +5,8 @@
 #   2. PRUEBA DE RESTAURACIÓN: se restaura en una base vacía y se comparan las filas de cada tabla con producción.
 #      Una copia que no restaura o no cuadra es un FALLO (el workflow se pone en rojo y GitHub avisa por correo).
 #   3. Cifrado AES-256 (gpg simétrico, frase en BACKUP_PASSPHRASE) y subida a Cloudflare R2:
-#      <producto>/diario/AAAA-MM-DD.dump.gpg (se guardan 30) y el día 1 también <producto>/mensual/AAAA-MM.dump.gpg (24).
+#      <producto>/diario/AAAA-MM-DD.dump.gpg (se guardan 30), el día 1 también <producto>/mensual/AAAA-MM.dump.gpg (24) y una anual
+#      <producto>/anual/AAAA.dump.gpg que no se borra nunca.
 #   4. Con COPIAR_ARCHIVOS=1 (Staggio): copia en R2 cada archivo de cliente alojado en fal (fotos, vídeos, resultados),
 #      de forma incremental, en <producto>/archivos/<sha256>; el índice url→archivo está en <producto>/archivos/indice.tsv.
 # Restaurar: ver tasks/copias-de-seguridad.md.
@@ -67,7 +68,12 @@ $R2 cp "$TMP/filas-produccion.txt" "$DESTINO/diario/$HOY.filas.txt" --only-show-
 if [ "$(date -u +%d)" = "01" ] || ! $R2 ls "$DESTINO/mensual/$MES.dump.gpg" > /dev/null 2>&1; then
   $R2 cp "$TMP/db.dump.gpg" "$DESTINO/mensual/$MES.dump.gpg" --only-show-errors
 fi
-# Retención: 30 diarias y 24 mensuales (las más antiguas se borran).
+# Copia anual (la primera del año): no se borra nunca. Las facturas y documentos DIAN de los clientes se conservan mientras
+# sus declaraciones no estén en firme, que puede ser más de 5 años (Oficio DIAN 19132 de 2026).
+if ! $R2 ls "$DESTINO/anual/$(date -u +%Y).dump.gpg" > /dev/null 2>&1; then
+  $R2 cp "$TMP/db.dump.gpg" "$DESTINO/anual/$(date -u +%Y).dump.gpg" --only-show-errors
+fi
+# Retención: 30 diarias y 24 mensuales (las más antiguas se borran); las anuales, todas.
 podar() { # $1 = carpeta, $2 = cuántas copias guardar
   $R2 ls "$DESTINO/$1/" | awk '{print $4}' | grep '\.dump\.gpg$' | sort | head -n -"$2" | while read -r f; do
     $R2 rm "$DESTINO/$1/$f" --only-show-errors; $R2 rm "$DESTINO/$1/${f%.dump.gpg}.filas.txt" --only-show-errors || true

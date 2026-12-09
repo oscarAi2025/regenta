@@ -7,7 +7,8 @@ poder recuperarse. Hay dos capas:
    No incluye archivos de Storage y vive en el mismo proveedor.
 2. **Copia independiente (esta):** cada noche, `.github/workflows/copia-seguridad.yml` ejecuta
    `scripts/copia-seguridad.sh`: volcado del esquema `public` → **prueba de restauración** en una base vacía con
-   comparación de filas tabla por tabla → cifrado AES-256 → Cloudflare R2. 30 copias diarias + 24 mensuales.
+   comparación de filas tabla por tabla → cifrado AES-256 → Cloudflare R2. 30 copias diarias + 24 mensuales + **una anual que no se borra nunca** (las facturas y documentos DIAN se
+   conservan mientras las declaraciones no estén en firme: puede pasar de 5 años, Oficio DIAN 19132 de 2026).
    Staggio además copia cada archivo de cliente que está en fal (fotos, vídeos, resultados) en `staggio/archivos/`.
    Si algo falla (no restaura, no cuadra, un archivo no se pudo copiar) el workflow queda en rojo y GitHub avisa por correo.
 
