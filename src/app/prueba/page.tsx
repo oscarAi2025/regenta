@@ -8,7 +8,7 @@ import { wa } from "@/lib/sitio";
 import { FormPrueba } from "./FormPrueba";
 
 export const metadata: Metadata = metaPublica("/prueba", `Prueba Regenta ${PRUEBA_DIAS} días gratis con tu droguería`,
-  `Crea tu droguería en Regenta y úsala ${PRUEBA_DIAS} días gratis, sin tarjeta: catálogo de casi 10.000 productos listo, caja, inventario por lote y vencimientos. Sigues facturando con tu programa actual mientras pruebas.`);
+  `Crea tu droguería en Regenta y úsala ${PRUEBA_DIAS} días gratis, sin tarjeta: catálogo listo, caja, inventario por lote y vencimientos, sin dejar tu programa actual.`);
 
 export default async function Prueba({ searchParams }: { searchParams: Promise<{ origen?: string }> }) {
   const origen = String((await searchParams).origen ?? "").replace(/[^\w-]/g, "").slice(0, 60) || null;
