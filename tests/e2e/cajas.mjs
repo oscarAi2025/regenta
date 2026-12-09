@@ -22,7 +22,9 @@ await p.goto(B + "/entrar"); await p.getByRole("button", { name: /Carlos/ }).cli
 await p.goto(B + "/caja"); await p.waitForLoadState("networkidle");
 const sel = p.getByLabel("Caja de esta computadora");
 ok(await sel.count() === 1, "con dos cajas, la caja pregunta cuál es esta computadora");
-await sel.selectOption(c2); await p.waitForLoadState("networkidle");
+// Elegir la caja guarda la cookie y recarga la página: hay que esperar la recarga (antes de que llegue, el selector
+// controlado vuelve a mostrar la caja anterior y la lectura salía mal 1 de cada 4 veces).
+await Promise.all([p.waitForEvent("load"), sel.selectOption(c2)]); await p.waitForLoadState("networkidle");
 ok(await p.getByLabel("Caja de esta computadora").inputValue() === c2, "queda elegida «Caja Fondo» en este navegador");
 
 const prod = (await (await p.request.get(B + "/api/productos?q=acetaminofen")).json()).productos.find((x) => x.unidades > 5);

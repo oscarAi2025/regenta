@@ -5,6 +5,7 @@
 //  · App interna: cada pantalla con cada rol (dueño, cajera, bodega y vendedor): carga sin errores, sin desborde en móvil,
 //    con H1, y las pantallas prohibidas para el rol redirigen.
 // Uso: servidor en :4500 (REGENTA_DEMO=1) → node tests/e2e/auditoria.mjs
+import { aislarTerceros, esTercero } from "../ayudas/terceros.mjs";
 import { chromium, devices } from "playwright-core";
 import { SignJWT } from "jose";
 import pg from "pg";
@@ -15,7 +16,7 @@ const ok = (c, m, x = "") => { if (!c) { console.log(`FAIL ${m}${x ? " — " + x
 const b = await chromium.launch({ executablePath: process.env.CHROME ?? "/opt/pw-browsers/chromium" });
 
 // Las pruebas funcionales entran a la demo sin las ofertas del embudo (las prueba embudo.mjs).
-{ const nc = b.newContext.bind(b); b.newContext = async (o) => { const c = await nc(o); await c.addInitScript(() => { try { sessionStorage.setItem("regenta_demo_v1", JSON.stringify({ hechos: [], ofertas: ["prueba", "prueba"], cerrada: true, inicio: Date.now() })); } catch {} }); return c; }; }
+{ const nc = b.newContext.bind(b); b.newContext = async (o) => { const c = await nc(o); await aislarTerceros(c); await c.addInitScript(() => { try { sessionStorage.setItem("regenta_demo_v1", JSON.stringify({ hechos: [], ofertas: ["prueba", "prueba"], cerrada: true, inicio: Date.now() })); } catch {} }); return c; }; }
 
 // ── Web pública
 const ctx = await b.newContext({ viewport: { width: 1440, height: 900 } });
@@ -51,7 +52,9 @@ while (pendientes.length) {
   for (let i = 1; i < meta.saltos.length; i++) ok(meta.saltos[i] - meta.saltos[i - 1] <= 1, `${ruta}: salto de encabezado`, `h${meta.saltos[i - 1]} → h${meta.saltos[i]}`);
   for (const im of meta.imgs) {
     ok(im.alt.length >= 8, `${ruta}: imagen sin texto alternativo`, im.src);
-    const ri = await p.request.get(new URL(im.src, B).toString()); ok(ri.ok(), `${ruta}: imagen rota`, im.src);
+    const abs = new URL(im.src, B).toString();
+    if (esTercero(abs)) continue; // imagen de un tercero (sello del pie): se sirve local en las pruebas; la real se mira en vivo
+    const ri = await p.request.get(abs); ok(ri.ok(), `${ruta}: imagen rota`, im.src);
   }
   if (titulos.has(meta.titulo)) ok(false, `${ruta}: título duplicado con ${titulos.get(meta.titulo)}`); titulos.set(meta.titulo, ruta);
   if (descripciones.has(meta.desc)) ok(false, `${ruta}: descripción duplicada con ${descripciones.get(meta.desc)}`); descripciones.set(meta.desc, ruta);

@@ -461,3 +461,15 @@
 ## 08/12/2026 · Copias de seguridad independientes
 - Regla: los datos de los clientes siempre recuperables. Copia diaria verificada (restauración + conteo de filas), cifrada, en R2, fuera de Supabase. Ver tasks/copias-de-seguridad.md.
 - Al extraer URLs de un volcado COPY, cortar en cualquier espacio en blanco (las columnas van separadas por tabuladores).
+
+## 09/12/2026 · QA diaria: un tercero en el pie tumbó la auditoría y tapó un fallo real
+- El sello de ComparaSoftware (imagen externa en el pie, 02/12) hacía que auditoria.mjs se cayera entera (ENOTFOUND al
+  pedir la imagen) y que dispositivos/gestion dieran «errores de consola» en cada página pública. Con la suite caída nadie
+  vio que la descripción de /prueba medía 207 caracteres (máx. 160). Regla: las pruebas no dependen de la red de fuera;
+  los recursos de terceros se sirven locales con tests/ayudas/terceros.mjs (aislarTerceros / esTercero) y lo real se
+  comprueba en vivo. Un tercero nuevo en una página pública se añade a TERCEROS en el mismo commit.
+- Una suite que se cae a la mitad no es «entorno»: hay que dejarla correr hasta el final para ver lo que esconde.
+- Fechas en pruebas = fecha de Colombia (toLocaleDateString("en-CA", { timeZone: "America/Bogota" })), igual que la app.
+  Con toISOString, de 7 p. m. a medianoche de Bogotá «ayer» en UTC sigue siendo hoy allí (producto-lote falló así).
+- Un control que recarga la página al cambiar (ElegirCaja) se prueba esperando la recarga (Promise.all con
+  waitForEvent("load")); leerlo antes da el valor viejo 1 de cada 4 veces (cajas.mjs).

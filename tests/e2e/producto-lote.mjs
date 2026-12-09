@@ -22,7 +22,8 @@ const api = (p, url, metodo = "GET", cuerpo) => p.evaluate(async ([u, m, c]) => 
   return { status: r.status, j: await r.json().catch(() => ({})) };
 }, [url, metodo, cuerpo]);
 const q = async (sql, v = []) => (await pool.query(sql, v)).rows;
-const enDias = (n) => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10);
+// Fecha de Colombia, como la app (hoyBogota): en UTC, de 7 p. m. a medianoche de Bogotá «ayer» sería hoy allá.
+const enDias = (n) => new Date(Date.now() + n * 864e5).toLocaleDateString("en-CA", { timeZone: "America/Bogota" });
 const sufijo = Date.now().toString(36).slice(-5).toUpperCase();
 const NOMBRE = `Bajalenguas de madera prueba ${sufijo} caja x 500 unidades`;
 const base = { nombre: "x", iva: 19, unidades_por_caja: 500, precio_caja: 36850, precio_unidad: 100, stock_minimo: 0 };

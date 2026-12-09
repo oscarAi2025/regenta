@@ -4,6 +4,7 @@
 // consola, sin desborde horizontal, ningún elemento visible que se salga de la pantalla, y en táctiles los botones y
 // todo lo que se toca con al menos 44 px de alto (fallo por debajo; 08/11/2026).
 // Uso: servidor con REGENTA_DEMO=1 → BASE=… DATABASE_URL=… node tests/e2e/dispositivos.mjs
+import { aislarTerceros } from "../ayudas/terceros.mjs";
 import { chromium, devices } from "playwright-core";
 import { execFileSync } from "node:child_process";
 import { codigoTotp, TOTP } from "../ayudas/totp.mjs";
@@ -13,7 +14,7 @@ let fallos = 0, revisadas = 0, avisos = 0;
 const ok = (c, m, x = "") => { if (!c) { console.log(`FAIL ${m}${x ? " — " + x : ""}`); fallos++; } };
 const b = await chromium.launch({ executablePath: process.env.CHROME ?? "/opt/pw-browsers/chromium" });
 const nc0 = b.newContext.bind(b);
-{ const nc = b.newContext.bind(b); b.newContext = async (o) => { const c = await nc(o); await c.addInitScript(() => { try { sessionStorage.setItem("regenta_demo_v1", JSON.stringify({ hechos: [], ofertas: ["prueba", "prueba"], cerrada: true, inicio: Date.now() })); } catch {} }); return c; }; }
+{ const nc = b.newContext.bind(b); b.newContext = async (o) => { const c = await nc(o); await aislarTerceros(c); await c.addInitScript(() => { try { sessionStorage.setItem("regenta_demo_v1", JSON.stringify({ hechos: [], ofertas: ["prueba", "prueba"], cerrada: true, inicio: Date.now() })); } catch {} }); return c; }; }
 
 const EQUIPOS = [
   ["iPhone SE", devices["iPhone SE"]], ["Galaxy S8", devices["Galaxy S8"]], ["iPhone 13", devices["iPhone 13"]], ["Pixel 7", devices["Pixel 7"]],

@@ -1,6 +1,7 @@
 // Recorrido de la portada comercial y de la gestión: inicio del dueño, alta de producto desde el catálogo, carga desde
 // Excel (vista previa + aplicar), recibir mercancía, ventas y anulación, permisos. Guarda capturas para la portada.
 // Uso: servidor en :4500 (REGENTA_DEMO=1) con la base recién sembrada → node tests/e2e/gestion.mjs
+import { aislarTerceros } from "../ayudas/terceros.mjs";
 import { chromium, devices } from "playwright-core";
 import { mkdirSync, writeFileSync } from "node:fs";
 
@@ -11,7 +12,7 @@ mkdirSync(OUT, { recursive: true });
 const b = await chromium.launch({ executablePath: process.env.CHROME ?? "/opt/pw-browsers/chromium" });
 
 // Las pruebas funcionales entran a la demo sin las ofertas del embudo (las prueba embudo.mjs).
-{ const nc = b.newContext.bind(b); b.newContext = async (o) => { const c = await nc(o); await c.addInitScript(() => { try { sessionStorage.setItem("regenta_demo_v1", JSON.stringify({ hechos: [], ofertas: ["prueba", "prueba"], cerrada: true, inicio: Date.now() })); } catch {} }); return c; }; }
+{ const nc = b.newContext.bind(b); b.newContext = async (o) => { const c = await nc(o); await aislarTerceros(c); await c.addInitScript(() => { try { sessionStorage.setItem("regenta_demo_v1", JSON.stringify({ hechos: [], ofertas: ["prueba", "prueba"], cerrada: true, inicio: Date.now() })); } catch {} }); return c; }; }
 let fallos = 0;
 const ok = (c, m, x = "") => { console.log(`${c ? "PASS" : "FAIL"} ${m}${x ? " — " + x : ""}`); if (!c) fallos++; };
 const vigilar = (p) => { const errs = []; p.on("pageerror", (e) => errs.push(e.message)); p.on("console", (m) => m.type() === "error" && errs.push(m.text())); return errs; };
