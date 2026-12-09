@@ -838,3 +838,6 @@ que pagar antes; cambiar de software da miedo; el Plan Socio ata el precio al ma
       demo-visitas, modo-consulta, operación, app-android, web-embudo y admin en verde. gestion (recursos externos bloqueados
       en el contenedor) e ia (necesita la llave real de Anthropic) no se pueden correr aquí.
 - [ ] Oscar pega db/produccion/bloque12-061.sql en Supabase → push → verificar /prueba en producción
+
+## Regenta Market Suite (09/12/2026)
+- [ ] Plan en tasks/market-suite.md: tienda por droguería conectada a inventario, precios y factura DIAN; ofertas dentro de la Res. 1896/2023; marketing por WhatsApp. Pendiente: OK de Oscar al alcance y al precio, y revisión legal.
