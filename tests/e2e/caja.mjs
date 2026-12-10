@@ -33,13 +33,32 @@ async function entrar(ctx, quien) {
   ok(p.url().endsWith("/caja"), "la cajera entra directo a la caja");
   await p.waitForLoadState("networkidle"); // lección 02/11: escribir antes de hidratar pierde teclas
   await p.screenshot({ path: `${OUT}/caja-vacia.png` });
+  // 10/12/2026: mientras la búsqueda no ha respondido no se dice «No hay productos» (antes salía al teclear, 3 de 3).
+  await p.evaluate(() => { window.__noHay = false; window.__obs = new MutationObserver(() => { if (/No hay productos con/.test(document.body.innerText)) window.__noHay = true; }); window.__obs.observe(document.body, { subtree: true, childList: true, characterData: true }); });
   await p.keyboard.type("acetaminofen forte mk"); // uno con cajas de sobra (la prueba vende una caja)
   await p.waitForSelector('[aria-label="Resultados"] [data-resultado]');
+  ok(!(await p.evaluate(() => { window.__obs.disconnect(); return window.__noHay; })), "al teclear no aparece «No hay productos» antes de la respuesta");
   const n = await p.locator('[data-resultado]').count();
   ok(n > 0, "la búsqueda devuelve productos", `${n}`);
   await p.screenshot({ path: `${OUT}/caja-busqueda.png` });
+  // …y cuando la búsqueda responde vacía, sí lo dice
+  {
+    const antes = await p.locator("#buscar").inputValue();
+    await p.locator("#buscar").fill("zzzproductoquenoexiste");
+    ok(await p.getByText(/No hay productos con «zzzproductoquenoexiste»/).waitFor({ timeout: 5000 }).then(() => true, () => false), "búsqueda sin resultados: dice «No hay productos»");
+    await p.locator("#buscar").fill(antes);
+    await p.locator('[aria-label="Resultados"] [data-resultado]').first().waitFor();
+  }
   await p.keyboard.press("Enter"); // agrega por caja el primero
   ok(await p.locator('aside[aria-label="Venta actual"] li').count() === 1, "Enter agrega el producto a la tirilla");
+  // El mismo texto otra vez de golpe (como un lector que escanea dos veces el mismo código): tampoco «No hay productos»
+  {
+    await p.evaluate(() => { window.__noHay = false; window.__obs = new MutationObserver(() => { if (/No hay productos con/.test(document.body.innerText)) window.__noHay = true; }); window.__obs.observe(document.body, { subtree: true, childList: true, characterData: true }); });
+    await p.locator("#buscar").fill("acetaminofen forte mk");
+    await p.waitForSelector('[aria-label="Resultados"] [data-resultado]');
+    ok(!(await p.evaluate(() => { window.__obs.disconnect(); return window.__noHay; })), "repetir la misma búsqueda no dice «No hay productos» antes de la respuesta");
+    await p.locator("#buscar").fill("");
+  }
   // segundo producto: por unidad si se puede
   await p.keyboard.type("x 100");
   await p.waitForSelector('[aria-label="Resultados"] [data-resultado]');

@@ -30,6 +30,8 @@ export function Caja({ fiar, gerencia, empresa, nombreEmpresa, formulas, caja, r
   const [res, setRes] = useState<Producto[]>([]);
   const [sel, setSel] = useState(0);
   const [buscando, setBuscando] = useState(false);
+  // Texto cuya búsqueda ya respondió: «No hay productos» solo se dice de ese texto, no mientras se teclea (10/12/2026).
+  const [buscado, setBuscado] = useState("");
   const [lineas, setLineas] = useState<Linea[]>([]);
   const [cobrando, setCobrando] = useState(false);
   const [medio, setMedio] = useState<Medio>("efectivo");
@@ -97,7 +99,7 @@ export function Caja({ fiar, gerencia, empresa, nombreEmpresa, formulas, caja, r
   // Búsqueda con espera corta (el lector de código de barras escribe muy rápido y termina con Enter).
   useEffect(() => {
     const t = q.trim();
-    if (!t) { setRes([]); return; }
+    if (!t) { setRes([]); setBuscado(""); return; }
     const ctl = new AbortController();
     const h = setTimeout(async () => {
       setBuscando(true);
@@ -108,7 +110,7 @@ export function Caja({ fiar, gerencia, empresa, nombreEmpresa, formulas, caja, r
         if (r.status === 401) { location.href = "/entrar"; return; }
         const j = await r.json();
         setRes(j.productos ?? []); setSel(0);
-      } catch (e) { if (!ctl.signal.aborted && esFallaDeRed(e)) { setEnLinea(false); local(); } } finally { setBuscando(false); }
+      } catch (e) { if (!ctl.signal.aborted && esFallaDeRed(e)) { setEnLinea(false); local(); } } finally { setBuscando(false); if (!ctl.signal.aborted) setBuscado(t); }
     }, 140);
     return () => { clearTimeout(h); ctl.abort(); };
   }, [q]);
@@ -472,7 +474,7 @@ export function Caja({ fiar, gerencia, empresa, nombreEmpresa, formulas, caja, r
             {res.map((p, i) => <Fila key={p.id} p={p} activo={i === sel} onHover={() => setSel(i)} agregar={agregar} iva={responsableIva} />)}
           </ul>
           </>
-        ) : q.trim() && !buscando ? (
+        ) : q.trim() && q.trim() === buscado && !buscando ? (
           <p className="mt-6 text-muted">No hay productos con «{q.trim()}». Prueba con otra palabra o escanea el código.</p>
         ) : (
           <>

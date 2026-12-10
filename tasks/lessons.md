@@ -478,3 +478,17 @@
   en la base). Si vuelve: misma sonda (medir cada goto y volcar pg_stat_activity) antes de tocar código.
 - Antes de cambiar un componente por un «fallo» visto en una prueba, demostrar el fallo con una prueba que falle con el
   código viejo (el supuesto parpadeo del selector de caja no existía; se deshizo el cambio).
+
+## 10/12/2026 · QA diaria: «No hay productos» mientras se teclea en la caja
+- solo-factura falló 1 de 6: esperaba `[data-resultado]` sin acotar y lo encontraba en «Ofrécelos primero» (misma fila,
+  aparece cuando la demo tiene lotes por vencer) antes de que respondiera la búsqueda; Enter sin resultados no agregaba.
+  Regla: en la caja, esperar siempre `[aria-label="Resultados"] [data-resultado]` (con el nombre si se va a pulsar Enter).
+- Leyendo el render salió un fallo real: con el primer carácter la caja decía «No hay productos con «a»» durante la
+  espera de 140 ms y la consulta (sonda con MutationObserver: 3 de 3). Ahora el aviso solo se dice del texto cuya búsqueda
+  ya respondió (`buscado`, que se vacía al vaciar el buscador: si no, repetir el mismo código escaneado lo volvía a
+  mostrar, 3 de 3). caja.mjs vigila que no aparezca al teclear ni al repetir, y que sí salga con una búsqueda vacía.
+- Un mensaje de «no hay» o de error que sale antes de tener la respuesta es un error a ojos del cliente: los estados
+  vacíos se atan a la consulta que respondió, no a «no está cargando».
+- dispositivos: un goto de /inventario/recibir no llegó a networkidle en 45 s (1 cuelgue en 4 vueltas = 3.031 cargas;
+  sonda de 360 cargas de /inventario*: máx. 1,5 s, 0 lentas; Postgres sin bloqueos ni checkpoints largos). Mismo patrón
+  de entorno que el del 09/12 en auditoria. Si se repite en la misma ruta, medir con la sonda antes de tocar código.
