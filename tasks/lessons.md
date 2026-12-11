@@ -492,3 +492,10 @@
 - dispositivos: un goto de /inventario/recibir no llegó a networkidle en 45 s (1 cuelgue en 4 vueltas = 3.031 cargas;
   sonda de 360 cargas de /inventario*: máx. 1,5 s, 0 lentas; Postgres sin bloqueos ni checkpoints largos). Mismo patrón
   de entorno que el del 09/12 en auditoria. Si se repite en la misma ruta, medir con la sonda antes de tocar código.
+
+## 11/12/2026 · QA diaria: tercer cuelgue suelto de un goto, otra ruta
+- auditoria: /control-especial/fichas no llegó a networkidle en 30 s (1 de 4 vueltas). Sonda de 480 cargas de
+  /control-especial y /fichas (dueño y bodega, escritorio y móvil): mediana 1,0 s, máx. 1,2 s, 0 lentas, 0 colgadas.
+  Es el tercer día seguido con un cuelgue único en una ruta distinta (09/12 contingencias, 10/12 inventario/recibir) y
+  esta vez el contenedor de pruebas se reinició poco después: patrón del entorno, no de una pantalla. Si un día cae dos
+  veces la misma ruta o aparece en producción, entonces sí se investiga el código.
