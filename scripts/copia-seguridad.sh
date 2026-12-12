@@ -16,6 +16,9 @@ set -euo pipefail
 
 : "${PRODUCTO:?}" "${BACKUP_DATABASE_URL:?}" "${BACKUP_PASSPHRASE:?}" "${R2_ACCOUNT_ID:?}" "${R2_ACCESS_KEY_ID:?}"
 : "${R2_SECRET_ACCESS_KEY:?}" "${R2_BUCKET:?}" "${PRUEBA_DATABASE_URL:?}"
+# Las claves pegadas a mano en GitHub pueden llevar un salto de línea o espacios al final: se quitan.
+R2_ACCESS_KEY_ID="$(printf %s "$R2_ACCESS_KEY_ID" | tr -d '[:space:]')"
+R2_SECRET_ACCESS_KEY="$(printf %s "$R2_SECRET_ACCESS_KEY" | tr -d '[:space:]')"
 export AWS_ACCESS_KEY_ID="$R2_ACCESS_KEY_ID" AWS_SECRET_ACCESS_KEY="$R2_SECRET_ACCESS_KEY" AWS_DEFAULT_REGION=auto
 R2="aws s3 --endpoint-url https://${R2_ACCOUNT_ID}.r2.cloudflarestorage.com"
 DESTINO="s3://${R2_BUCKET}/${PRODUCTO}"
