@@ -499,3 +499,7 @@
   Es el tercer día seguido con un cuelgue único en una ruta distinta (09/12 contingencias, 10/12 inventario/recibir) y
   esta vez el contenedor de pruebas se reinició poco después: patrón del entorno, no de una pantalla. Si un día cae dos
   veces la misma ruta o aparece en producción, entonces sí se investiga el código.
+
+## 12/12/2026 · Copia de seguridad a R2: fallaba cada noche desde el 09/12
+- El rol `copia_seguridad` nunca se creó en Supabase («user not found»). Creado con contraseña aleatoria generada por la propia base; copia lanzada a mano en verde (79 tablas restauradas, archivo cifrado comprobado en R2).
+- Regla: una copia no está montada hasta verla en verde y ver el archivo en el bucket.
