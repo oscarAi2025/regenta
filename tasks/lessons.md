@@ -503,3 +503,13 @@
 ## 12/12/2026 · Copia de seguridad a R2: fallaba cada noche desde el 09/12
 - El rol `copia_seguridad` nunca se creó en Supabase («user not found»). Creado con contraseña aleatoria generada por la propia base; copia lanzada a mano en verde (79 tablas restauradas, archivo cifrado comprobado en R2).
 - Regla: una copia no está montada hasta verla en verde y ver el archivo en el bucket.
+
+## 13/12/2026 · QA diaria: «Registrando…» para siempre con la entrega ya guardada
+- modo-interno falló 2 de 4 vueltas en el mismo punto (no navegaba tras «Registrar la entrega»). Sonda en bucle: 4 de 30
+  se quedaban en /entregas/nueva con «Registrando…»: POST /api/entregas 200 y router.push sin efecto. Es el mismo fallo
+  del enrutador de Next.js 15 (06/11 enlaces, 10/11 refrescos), ahora en navegaciones desde código, que la guardia no
+  vigilaba porque solo miraba clics en enlaces.
+- Solución: `useIr()` en src/components/GuardiaNavegacion.tsx avisa a la guardia antes de router.push; si la respuesta de
+  la pantalla llegó y en 2,5 s la dirección no cambió, carga normal. Entregas, Iniciar conteo y el buscador (Ctrl+K) lo
+  usan. Medido después: 0 de 40 colgadas (3 rescatadas por la guardia a ~2,7 s).
+- Regla: nunca router.push/replace/refresh directos; useIr() y useRefrescar(). tests/navegacion.test.mjs lo impide.

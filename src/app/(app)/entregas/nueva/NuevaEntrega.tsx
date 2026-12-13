@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useIr } from "@/components/GuardiaNavegacion";
 import { existenciasTexto } from "@/lib/formato";
 import { DESTINATARIOS, ENTREGA_VACIA, errorEntrega, type DatosEntrega, type TipoDestinatario } from "@/lib/entregas";
 import { FORMULA_VACIA, errorFormula, exigencia, pideFormula, type ConfigFormula, type DatosFormula } from "@/lib/control-especial";
@@ -16,7 +16,7 @@ const ETIQUETA_NOMBRE: Record<TipoDestinatario, string> = { servicio: "Servicio 
 /** Formulario de la entrega interna: productos (con existencias y vencimiento a la vista), a quién se entrega, quién
  *  autoriza y, si algún producto lo pide, la fórmula médica (mismas reglas que la caja). */
 export function NuevaEntrega({ cfg }: { cfg: ConfigFormula }) {
-  const router = useRouter();
+  const ir = useIr();
   const [q, setQ] = useState("");
   const [res, setRes] = useState<Producto[]>([]);
   const [buscando, setBuscando] = useState(false);
@@ -72,7 +72,7 @@ export function NuevaEntrega({ cfg }: { cfg: ConfigFormula }) {
         formula: pideFormula(ex) ? formula : undefined }) });
       const j = await r.json().catch(() => ({}));
       if (!r.ok) { setError(j.error ?? "No se pudo registrar la entrega"); setEnviando(false); return; }
-      router.push(`/entregas/${j.entrega_id}?nueva=1`);
+      ir(`/entregas/${j.entrega_id}?nueva=1`);
     } catch { setError("Sin conexión: la entrega no se registró. Intenta de nuevo."); setEnviando(false); }
   }
 

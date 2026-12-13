@@ -1,10 +1,10 @@
 "use client";
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useIr } from "@/components/GuardiaNavegacion";
 
 /** Iniciar un conteo físico: todo el inventario o solo un laboratorio o una categoría. */
 export function IniciarConteo({ laboratorios, categorias }: { laboratorios: string[]; categorias: string[] }) {
-  const router = useRouter();
+  const ir = useIr();
   const [alcance, setAlcance] = useState<"todo" | "laboratorio" | "categoria">("todo");
   const [filtro, setFiltro] = useState("");
   const [obs, setObs] = useState("");
@@ -22,7 +22,7 @@ export function IniciarConteo({ laboratorios, categorias }: { laboratorios: stri
       body: JSON.stringify({ alcance, filtro: alcance === "todo" ? null : filtro, observaciones: obs.trim() || null, a_ciegas: ciegas }) }).catch(() => null);
     const j = await r?.json().catch(() => ({}));
     if (!r?.ok) { setEnviando(false); setError(j?.error ?? "Sin conexión: revisa internet e intenta de nuevo."); return; }
-    router.push(`/inventario/conteos/${j.id}`);
+    ir(`/inventario/conteos/${j.id}`);
   }
 
   type Alcance = "todo" | "laboratorio" | "categoria";
