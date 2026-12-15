@@ -10,7 +10,7 @@ import { fechaValida } from "./reportes";
 // descuentos, de las líneas de venta con un descuento mayor al tope que hoy tiene la cajera.
 
 export const TIPOS_BITACORA: Record<string, { nombre: string; acciones: string[] }> = {
-  precio: { nombre: "Precios y costos", acciones: ["cambio_precio", "completar_costo", "corregir_costo"] },
+  precio: { nombre: "Precios y costos", acciones: ["cambio_precio", "completar_costo", "corregir_costo", "venta_bajo_costo"] },
   anulacion: { nombre: "Anulaciones", acciones: ["anular_venta", "anular_compra", "anular_pago_proveedor", "anular_recibo", "anular_abono", "anular_gasto", "anular_conteo", "pedido_cancelado", "anular_entrega"] },
   devolucion: { nombre: "Devoluciones", acciones: ["devolucion", "devolucion_proveedor", "nc_proveedor"] },
   descuento: { nombre: "Descuentos sobre el tope", acciones: [] },
@@ -159,6 +159,11 @@ function describir(x: Cruda): FilaBitacora {
     case "reenviar_dian": titulo = "Reenvío a la DIAN"; detalle = x.venta ? `Venta ${x.venta}: se volvió a enviar el documento.` : "Se volvió a enviar un documento electrónico."; break;
     case "registrar_gasto": titulo = "Gasto registrado"; detalle = `G-${d.numero} (${nombreCategoria(String(d.categoria))}: ${d.descripcion}) por ${$(d.valor)}${d.caja ? ", pagado con el efectivo de la caja" : ""}.`; break;
     case "cargos_compra": titulo = "Flete y otros cargos de una compra"; detalle = `Compra N.º ${d.numero}: ${Array.isArray(d.cargos) ? (d.cargos as { descripcion: string; base: number; iva: number }[]).map((c) => `${c.descripcion} ${$(Number(c.base) + Number(c.iva))}`).join(", ") : ""}.`; break;
+    case "venta_bajo_costo": {
+      const ls = Array.isArray(d.lineas) ? (d.lineas as { producto: string; presentacion: string; perdida: number; por_unidad: number }[]) : [];
+      titulo = "Venta por debajo del costo";
+      detalle = `Venta ${d.numero ?? x.venta ?? ""} por ${$(d.total)}: ${ls.map((l) => `${l.producto} (pierde ${$(l.por_unidad)} por ${l.presentacion === "caja" ? "caja" : "unidad"}, ${$(l.perdida)} en total)`).join("; ")}. ${d.sin_conexion ? "Hecha sin internet: revísala con quien la hizo." : d.confirmado ? "Confirmada a propósito." : "Registrada sin confirmación."}`; break;
+    }
     case "venta_sin_conexion": titulo = "Venta hecha sin internet"; detalle = `Se vendió el ${String(d.vendida ?? "").slice(0, 16).replace("T", " ")} y se registró al volver la conexión, por ${$(d.total)}.`; break;
     case "cambiar_caja": titulo = "Cambio de caja"; detalle = `${[d.nombre ? `nombre «${d.nombre}»` : null, d.activa === false ? "desactivada" : d.activa === true ? "activada" : null].filter(Boolean).join(", ") || "datos actualizados"}.`; break;
   }

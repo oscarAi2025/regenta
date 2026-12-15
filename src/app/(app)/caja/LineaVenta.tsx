@@ -3,12 +3,13 @@ import { useState } from "react";
 import { pesos } from "@/lib/formato";
 import { MAX_CANTIDAD, leerCantidad, netoLinea } from "@/lib/pedidos";
 import { MarcaFormula, existencias } from "./Productos";
-import { precioDe, type Linea } from "./tipos";
+import { precioDe, type AvisoCosto, type Linea } from "./tipos";
 
 /** Una línea de la venta: cantidad con − y + o escrita (clic en el número), descuento, aviso de precio cambiado desde el
  *  pedido y de unidades que van en domicilios abiertos. La usan la caja y el editor de pedidos. */
-export function LineaVenta({ l, sobra, domicilio, onCambio, onQuitar, onListo, general = 0 }: {
+export function LineaVenta({ l, sobra, domicilio, onCambio, onQuitar, onListo, general = 0, costo = null }: {
   l: Linea; sobra: boolean; domicilio?: { unidades: number; pedidos: number } | null;
+  /** La línea no cubre el costo de su lote (063). Con cifras solo para el dueño y el administrador. */ costo?: AvisoCosto | null;
   /** Descuento general de la venta: el total de la línea ya lo incluye, así las líneas suman el total. */ general?: number;
   onCambio: (cambio: Partial<Pick<Linea, "cantidad" | "descuento">>) => void; onQuitar: () => void; onListo?: () => void;
 }) {
@@ -25,6 +26,8 @@ export function LineaVenta({ l, sobra, domicilio, onCambio, onQuitar, onListo, g
     if (!texto.trim()) { setPrecioMano(null); setError(""); return true; }
     if (!(nuevo > 0)) { setError("Escribe el precio por " + (l.presentacion === "caja" && l.p.unidades_por_caja > 1 ? "caja" : "unidad")); return false; }
     if (nuevo > precio) { setError(`Para cobrar más de ${pesos(precio)} cambia el precio del producto en Productos`); return false; }
+    // El descuento de una línea llega hasta el 99 % (la base no acepta más): un precio menor no se podría registrar.
+    if (nuevo < precio / 100) { setError(`El precio más bajo que se puede cobrar es ${pesos(Math.ceil(precio / 100))}`); return false; }
     onCambio({ descuento: nuevo >= precio ? 0 : Math.round((1 - nuevo / precio) * 100 * 1e6) / 1e6 });
     setPrecioMano(null); setError(""); onListo?.(); return true;
   };
@@ -39,8 +42,9 @@ export function LineaVenta({ l, sobra, domicilio, onCambio, onQuitar, onListo, g
     onListo?.();
     return true;
   };
+  const pres = l.presentacion === "caja" && l.p.unidades_por_caja > 1 ? "caja" : "unidad";
   return (
-    <li className="py-3">
+    <li className={`py-3 ${costo ? "-mx-3 px-3 border-l-4 border-alerta bg-alerta-soft/60" : ""}`} data-bajo-costo={costo ? "" : undefined}>
       <div className="flex justify-between gap-3">
         <p className="leading-snug text-[15px]">{l.p.nombre}{(l.p.control_especial || l.p.requiere_formula) && <span className="ml-1.5 inline-block align-middle"><MarcaFormula p={l.p} /></span>}</p>
         <button onClick={onQuitar} aria-label={`Quitar ${l.p.nombre}`} className="size-10 sm:size-8 -mr-2 -mt-1.5 grid place-items-center rounded-lg text-muted hover:text-alerta hover:bg-alerta-soft shrink-0 text-2xl leading-none">×</button>
@@ -98,6 +102,7 @@ export function LineaVenta({ l, sobra, domicilio, onCambio, onQuitar, onListo, g
         {l.descuento > 0 && <button type="button" onClick={() => onCambio({ descuento: 0 })} className="underline underline-offset-4">Quitar descuento</button>}
       </div>
       {error && <p id={`err-${l.key}`} role="alert" className="mt-1 text-sm text-alerta">{error}</p>}
+      {costo && <AvisoBajoCosto a={costo} pres={pres} />}
       {l.antes !== undefined && l.antes !== precio && (
         <p className="mt-1 text-sm font-semibold text-aviso">Cambió el precio: antes {pesos(l.antes)}, ahora {pesos(precio)}</p>
       )}
@@ -106,5 +111,28 @@ export function LineaVenta({ l, sobra, domicilio, onCambio, onQuitar, onListo, g
       )}
       {sobra && <p className="mt-1 text-sm text-alerta">Solo hay {existencias(l.p).toLowerCase()} en existencia</p>}
     </li>
+  );
+}
+
+/** Aviso de la línea bajo costo. El dueño y el administrador ven cuánto pierden y el mínimo que cubre el costo; la cajera solo
+ *  sabe que está por debajo (nunca ve el costo). */
+function AvisoBajoCosto({ a, pres }: { a: AvisoCosto; pres: "caja" | "unidad" }) {
+  const cifras = a.perdida_unidad !== undefined && a.costo_unidad !== undefined;
+  const iva = Number(a.iva ?? 0);
+  return (
+    <div className="mt-2 text-sm text-alerta" role="status">
+      {cifras ? <>
+        <p className="font-semibold">Vendes por debajo del costo: pierdes {pesos(a.perdida_unidad!)} por {pres}</p>
+        <p className="mt-0.5 text-[13px] text-ink/80">
+          {a.responsable_iva && iva > 0
+            ? <>Costo {pesos(a.costo_unidad!)} + IVA = <b className="num">{pesos(a.costo_con_iva!)}</b>; cobras {pesos(Math.round(a.cobrado_unidad! * (1 + iva / 100)))} con IVA.</>
+            : <>Costo <b className="num">{pesos(a.costo_unidad!)}</b>{a.responsable_iva ? "" : " (con el IVA que pagaste)"}; cobras {pesos(a.cobrado_unidad!)}.</>}
+          {" "}Para no perder, cobra desde {pesos(a.costo_con_iva!)} por {pres}.
+        </p>
+      </> : <>
+        <p className="font-semibold">Este precio está por debajo del costo</p>
+        <p className="mt-0.5 text-[13px] text-ink/80">Corrige el precio o el descuento. Para venderlo así, debe hacer la venta el dueño o el administrador.</p>
+      </>}
+    </div>
   );
 }

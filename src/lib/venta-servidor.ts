@@ -35,6 +35,9 @@ export const Venta = z.object({
   numero_contingencia: z.number().int().positive().max(9_999_999_999).nullish(), // tiquete POS impreso sin internet con un número apartado (054)
   formula: Formula.nullish(),
   total_mostrado: z.number().min(0).max(10_000_000_000).nullish(), // el total que la caja le mostró a la persona
+  // El dueño o el administrador confirman a propósito vender por debajo del costo (oferta, producto gancho). Queda en la
+  // auditoría; a la cajera la base se lo rechaza siempre (063).
+  bajo_costo_confirmado: z.boolean().optional(),
 }).refine((v) => v.condicion === "credito" ? v.pagos.length === 0 : v.pagos.length > 0, { message: "Datos de pago incompletos" })
   .refine((v) => v.tipo_doc === "pos" || v.cliente_id, { message: "La factura electrónica necesita el cliente" })
   .refine((v) => !v.numero_contingencia || (v.sin_conexion && v.tipo_doc === "pos"), { message: "El número de contingencia es solo para el tiquete POS hecho sin internet" });
@@ -85,12 +88,14 @@ export async function registrarVenta(c: Tx, s: Sesion, d: Venta, cajaElegida: st
   const vigilar = d.total_mostrado != null && !d.sin_conexion;
   const precios = async () => (await c.query(`select id, precio_caja::float, precio_unidad::float from productos where empresa_id = $1 and id = any($2::uuid[])`,
     [s.empresa, [...new Set(d.lineas.map((l) => l.producto_id))]])).rows;
+  // Venta bajo costo (063): la base lee esta marca de la transacción. '1' = confirmada a propósito, '0' = no confirmada.
+  await c.query(`select set_config('regenta.bajo_costo', $1, true)`, [d.bajo_costo_confirmado ? "1" : "0"]);
   if (vigilar) await c.query("savepoint venta_total");
   // Venta hecha sin internet: nace con su hora real (día, turno y arqueo en que se vendió), hasta 72 horas atrás (042).
   if (d.sin_conexion && d.creado) await c.query(`select set_config('regenta.venta_creado', $1, true)`, [d.creado]);
   let venta: VentaRegistrada;
   try {
-    venta = (await c.query(`select registrar_venta($1) r`, [{ ...d, formula: undefined, total_mostrado: undefined, creado: undefined, empresa_id: s.empresa, sede_id: puesto.sede_id, caja_id: puesto.caja_id }])).rows[0].r as VentaRegistrada;
+    venta = (await c.query(`select registrar_venta($1) r`, [{ ...d, formula: undefined, total_mostrado: undefined, creado: undefined, bajo_costo_confirmado: undefined, empresa_id: s.empresa, sede_id: puesto.sede_id, caja_id: puesto.caja_id }])).rows[0].r as VentaRegistrada;
   } catch (e) {
     const m = /no cubre el total \(([\d.]+)\)/.exec((e as Error).message ?? "");
     if (!vigilar || !m || Math.abs(Number(m[1]) - d.total_mostrado!) <= 1) throw e;

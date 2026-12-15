@@ -103,6 +103,91 @@ async function entrar(ctx, quien) {
   await ctx.close();
 }
 
+// ── Venta por debajo del costo (063): la cajera ve el aviso sin cifras y no cobra; el dueño ve la pérdida y confirma a propósito
+/** Agrega el primer resultado y le pone a mano el 40 % de su precio (la demo tiene costos ≈ 70 % del precio). */
+async function agregarYBajarPrecio(p, texto, fraccion = 0.4) {
+  await p.locator("#buscar").fill(texto);
+  await p.locator('[aria-label="Resultados"] [data-resultado]').first().waitFor();
+  await p.keyboard.press("Enter");
+  const li = p.locator('aside[aria-label="Venta actual"] li').first();
+  const etiqueta = await li.getByRole("button", { name: /Cambiar el precio/ }).getAttribute("aria-label");
+  const precio = Number(/\$([\d.]+)/.exec(etiqueta ?? "")?.[1].replace(/\./g, "") ?? 0);
+  await li.getByRole("button", { name: "Cambiar precio" }).click();
+  await li.getByRole("textbox", { name: /^Precio de/ }).fill(String(Math.round(precio * fraccion)));
+  await p.keyboard.press("Enter");
+  return li;
+}
+{
+  const ctx = await b.newContext({ viewport: { width: 1440, height: 900 } });
+  const { p, errs } = await entrar(ctx, "Laura");
+  const li = await agregarYBajarPrecio(p, "acetaminofen forte mk");
+  ok(await li.getByText("Este precio está por debajo del costo").waitFor({ timeout: 8000 }).then(() => true, () => false), "cajera: la línea bajo costo se marca en rojo con el aviso");
+  ok(await li.evaluate((e) => e.hasAttribute("data-bajo-costo")), "cajera: la línea queda marcada");
+  const aviso = await li.locator('[role="status"]').textContent();
+  ok(!/\$/.test(aviso ?? ""), "cajera: el aviso no muestra ninguna cifra de costo", aviso ?? "");
+  ok(await p.getByRole("button", { name: /^Cobrar/ }).first().isDisabled(), "cajera: no puede cobrar la venta bajo costo");
+  ok(await p.getByText(/pide al dueño o al administrador que hagan la venta/).count() > 0, "cajera: se le dice qué hacer");
+  ok(await p.getByRole("button", { name: "Vender bajo costo a propósito" }).count() === 0, "cajera: no tiene el botón de confirmar");
+  // La API no le da cifras de costo a la cajera
+  const id = await p.evaluate(async () => (await (await fetch("/api/productos?q=acetaminofen%20forte%20mk")).json()).productos[0].id);
+  const r = await p.request.post(B + "/api/ventas/costo", { data: { lineas: [{ producto_id: id, presentacion: "caja", cantidad: 1, descuento_pct: 95 }] } });
+  const j = await r.json();
+  ok(r.ok() && j.lineas?.length === 1 && Object.keys(j.lineas[0]).sort().join(",") === "bajo_costo,i,producto_id", "cajera: /api/ventas/costo solo dice «bajo costo», sin cifras", JSON.stringify(j));
+  await p.screenshot({ path: `${OUT}/caja-bajo-costo-cajera.png` });
+  await li.getByRole("button", { name: /^Quitar (?!descuento)/ }).click();
+  ok(errs.length === 0, "sin errores de JavaScript (bajo costo, cajera)", errs.join(" | "));
+  await ctx.close();
+}
+{
+  const ctx = await b.newContext({ viewport: { width: 1440, height: 900 } });
+  const { p, errs } = await entrar(ctx, "Carlos");
+  await p.goto(B + "/caja"); await p.waitForLoadState("networkidle");
+  const li = await agregarYBajarPrecio(p, "acetaminofen forte mk");
+  const texto = li.getByText(/Vendes por debajo del costo: pierdes \$[\d.]+ por (caja|unidad)/);
+  ok(await texto.waitFor({ timeout: 8000 }).then(() => true, () => false), "dueño: ve cuánto pierde por caja o unidad");
+  ok(await li.getByText(/Para no perder, cobra desde \$[\d.]+/).count() === 1, "dueño: ve el mínimo que cubre el costo");
+  const cobrar = p.getByRole("button", { name: /^Cobrar/ }).first();
+  ok(await cobrar.isDisabled(), "dueño: sin confirmar no se cobra");
+  await p.keyboard.press("F9");
+  ok(await p.locator("#recibido").count() === 0, "dueño: F9 no abre el cobro sin confirmar");
+  // El servidor también lo exige: la misma venta por la API sin confirmar se rechaza con un mensaje claro
+  const id = await p.evaluate(async () => (await (await fetch("/api/productos?q=acetaminofen%20forte%20mk")).json()).productos[0].id);
+  const r = await p.request.post(B + "/api/ventas", { data: { idem_key: crypto.randomUUID(), tipo_doc: "pos", lineas: [{ producto_id: id, presentacion: "caja", cantidad: 1, descuento_pct: 98 }], pagos: [{ medio: "efectivo", valor: 1000000 }] } });
+  const jr = await r.json();
+  ok(r.status() === 422 && /confirma a propósito/.test(jr.error ?? ""), "la API rechaza la venta bajo costo sin confirmar", `${r.status()} ${jr.error}`);
+  await p.screenshot({ path: `${OUT}/caja-bajo-costo-dueno.png` });
+  await p.getByRole("button", { name: "Vender bajo costo a propósito" }).click();
+  ok(await p.getByText(/Confirmada a propósito/).count() === 1, "dueño: la confirmación se ve");
+  ok(await cobrar.isEnabled(), "dueño: confirmada, se puede cobrar");
+  await p.keyboard.press("F9");
+  await p.waitForSelector("#recibido");
+  await p.getByRole("button", { name: /Confirmar/ }).click();
+  ok(await p.waitForSelector("text=Venta registrada", { timeout: 15000 }).then(() => true, () => false), "dueño: la venta bajo costo confirmada se registra");
+  await p.keyboard.press("Enter");
+  await p.goto(B + "/bitacora?tipo=precio"); await p.waitForLoadState("networkidle");
+  ok(await p.getByText("Venta por debajo del costo").first().waitFor({ timeout: 8000 }).then(() => true, () => false), "la bitácora del dueño la muestra");
+  ok(await p.getByText(/Confirmada a propósito\./).count() > 0, "la bitácora dice que fue a propósito");
+  ok(errs.length === 0, "sin errores de JavaScript (bajo costo, dueño)", errs.join(" | "));
+  await ctx.close();
+}
+{
+  const ctx = await b.newContext({ ...devices["iPhone 13"] });
+  const { p, errs } = await entrar(ctx, "Carlos");
+  await p.goto(B + "/caja"); await p.waitForLoadState("networkidle");
+  const li = await agregarYBajarPrecio(p, "acetaminofen forte mk");
+  ok(await li.getByText(/Vendes por debajo del costo/).waitFor({ timeout: 8000 }).then(() => true, () => false), "móvil: el aviso sale en la línea");
+  const boton = p.getByRole("button", { name: "Vender bajo costo a propósito" });
+  await boton.scrollIntoViewIfNeeded();
+  const caja = await boton.boundingBox();
+  ok(caja && caja.height >= 44 && caja.x >= 0 && caja.x + caja.width <= 390, "móvil: el botón de confirmar cabe y se toca bien", JSON.stringify(caja));
+  const ancho = await p.evaluate(() => document.documentElement.scrollWidth - screen.width);
+  ok(ancho <= 0, "móvil: sin desborde horizontal con el aviso", `${ancho}px`);
+  await p.screenshot({ path: `${OUT}/movil-bajo-costo.png`, fullPage: true });
+  await li.getByRole("button", { name: /^Quitar (?!descuento)/ }).click();
+  ok(errs.length === 0, "sin errores de JavaScript (bajo costo, móvil)", errs.join(" | "));
+  await ctx.close();
+}
+
 // ── Bodega: no puede entrar a la caja
 {
   const ctx = await b.newContext();

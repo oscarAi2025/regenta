@@ -520,3 +520,9 @@
 - Cuando Oscar dice «15 % sobre el precio de compra» es precio = costo × 1,15 (margen 13,05 % sobre la venta), no margen del 15 % sobre la venta.
 - El IVA que un responsable (IA DEV) factura a un no responsable es correcto y obligatorio (E.T. arts. 420 y 437); para el comprador es costo. No se «devuelve» con notas crédito.
 - Antes de un cambio masivo de precios, cruzar costos contra la factura de origen: 12 productos de CASTHER tenían el costo de la caja metido como costo por unidad y habrían salido a precios absurdos; se excluyeron.
+
+## 15/12/2026 · Venta por debajo del costo (Farmagenéricos, 16 líneas)
+- Un precio de línea escrito con IVA incluido casi igual al costo sin IVA se cobró por debajo del costo y nadie se enteró. Regla: toda venta compara cada línea con el costo del lote que descuenta (responsable: base sin IVA contra costo sin IVA; no responsable: total contra costo con IVA). La cajera ve solo «por debajo del costo», nunca cifras; el dueño ve la pérdida y confirma a propósito (auditoría).
+- Para exigir algo en la venta sin tocar registrar_venta (en producción su texto trae \r\n): trigger AFTER INSERT en ventas (las líneas ya están insertadas) + marca de transacción (`regenta.bajo_costo`) que pone el servidor. Sin marca (código viejo) no se rompe nada.
+- Un costo mal cargado no puede bloquear una venta: se reutiliza la regla de «costo por revisar» (más de 3 × el precio por unidad sin IVA) y diferencias de menos de $1 no cuentan.
+- Cambiar el precio a mano por debajo del 1 % del precio daba 400 (la línea admite hasta 99 % de descuento): ahora la caja lo dice antes.

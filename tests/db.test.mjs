@@ -1946,3 +1946,120 @@ test("037: las salidas de la cajera suman contra el tope del turno; soporte qued
   // Sin auditoría con soporte, el campo queda vacío; y quien no es de la droguería no marca ventas ajenas.
   await assert.rejects(como(U.duenoB, async (c) => c.query("select marcar_venta_sin_turno($1)", [(await pool.query("select id from ventas where empresa_id = $1 limit 1", [E.A])).rows[0].id])), /No puedes marcar/);
 });
+
+// ── 063 · Venta por debajo del costo ─────────────────────────────────────────────────────────────────────────────────
+/** Ejecuta fn como `uid` con el costo por unidad de TODOS los lotes del producto puesto en `costo` (null = sin costo), y las
+ *  marcas de la transacción que pone el servidor (regenta.bajo_costo, regenta.venta_creado). Siempre deshace. */
+async function conCosto(uid, producto, costo, fn, { marca, sinConexion = false } = {}) {
+  const c = await pool.connect();
+  try {
+    await c.query("begin");
+    if (costo === null) await c.query(`delete from lote_costos lc using lotes l where l.id = lc.lote_id and l.producto_id = $1`, [producto]);
+    else {
+      await c.query(`update lote_costos lc set costo_unidad = $2 from lotes l where l.id = lc.lote_id and l.producto_id = $1`, [producto, costo]);
+      await c.query(`insert into lote_costos (lote_id, empresa_id, costo_unidad) select l.id, l.empresa_id, $2 from lotes l
+        where l.producto_id = $1 and not exists (select 1 from lote_costos x where x.lote_id = l.id)`, [producto, costo]);
+    }
+    if (marca !== undefined) await c.query(`select set_config('regenta.bajo_costo', $1, true)`, [marca]);
+    if (sinConexion) await c.query(`select set_config('regenta.venta_creado', $1, true)`, [new Date(Date.now() - 3600e3).toISOString()]);
+    await c.query("select set_config('request.jwt.claims', $1, true)", [JSON.stringify({ sub: uid, role: "authenticated" })]);
+    await c.query("set local role authenticated");
+    return await fn(c);
+  } finally { await c.query("rollback").catch(() => {}); c.release(); }
+}
+const ventaUnidad = (id, extra = {}) => venta([{ producto_id: id, presentacion: "unidad", cantidad: 1 }], { pagos: [{ medio: "efectivo", valor: 1_000_000 }], ...extra });
+const auditoriaDe = async (c, ventaId) => { await c.query("reset role"); return (await c.query(`select datos from auditoria where accion = 'venta_bajo_costo' and entidad_id = $1`, [ventaId])).rows; };
+
+test("063: la cajera no puede vender por debajo del costo y el mensaje no dice el costo; con costo cubierto vende normal", async () => {
+  const pu = Number(prod.precio_unidad), costo = Math.round(pu * 1.2 * 100) / 100;
+  const e = await conCosto(U.cajera, prod.id, costo, (c) => c.query("select registrar_venta($1)", [ventaUnidad(prod.id)])).then(() => null, (x) => x);
+  assert.ok(e, "rechazada");
+  assert.equal(e.code, "42501");
+  assert.match(e.message, /por debajo del costo/);
+  assert.match(e.message, /dueño o al administrador/);
+  const sinNombre = e.message.replace(/\(.*\)/, "");
+  assert.doesNotMatch(sinNombre, /\d|\$/, "el mensaje de la cajera no lleva cifras de costo");
+  assert.ok(!e.message.includes(String(Math.trunc(costo))), "ni el costo");
+  // La misma venta con el costo por debajo del precio entra.
+  const r = await conCosto(U.cajera, prod.id, Math.round(pu * 0.5), async (c) => (await c.query("select registrar_venta($1) r", [ventaUnidad(prod.id)])).rows[0].r);
+  assert.ok(r.venta_id);
+});
+
+test("063: el dueño confirma a propósito (queda en la auditoría); sin confirmar se rechaza; el código viejo sin marca no se rompe", async () => {
+  const pu = Number(prod.precio_unidad), costo = Math.round(pu * 1.2 * 100) / 100;
+  await assert.rejects(conCosto(U.carlos, prod.id, costo, (c) => c.query("select registrar_venta($1)", [ventaUnidad(prod.id)]), { marca: "0" }), /confirma a propósito/);
+  const conf = await conCosto(U.carlos, prod.id, costo, async (c) => {
+    const r = (await c.query("select registrar_venta($1) r", [ventaUnidad(prod.id)])).rows[0].r;
+    return auditoriaDe(c, r.venta_id);
+  }, { marca: "1" });
+  assert.equal(conf.length, 1);
+  assert.equal(conf[0].datos.confirmado, true);
+  assert.equal(conf[0].datos.sin_conexion, false);
+  assert.equal(conf[0].datos.rol, "dueno");
+  assert.equal(conf[0].datos.lineas.length, 1);
+  assert.equal(conf[0].datos.lineas[0].por_unidad, Math.round(costo - pu)); // no responsable: costo con IVA contra el total
+  // Sin marca (servidor anterior a la 063): entra y queda auditada como «sin confirmación».
+  const viejo = await conCosto(U.carlos, prod.id, costo, async (c) => auditoriaDe(c, (await c.query("select registrar_venta($1) r", [ventaUnidad(prod.id)])).rows[0].r.venta_id));
+  assert.equal(viejo.length, 1);
+  assert.equal(viejo[0].datos.confirmado, null);
+});
+
+test("063: una venta de la cajera hecha sin internet entra (ya se cobró) y queda en la auditoría", async () => {
+  const pu = Number(prod.precio_unidad);
+  const a = await conCosto(U.cajera, prod.id, Math.round(pu * 1.2), async (c) => auditoriaDe(c, (await c.query("select registrar_venta($1) r", [ventaUnidad(prod.id)])).rows[0].r.venta_id), { marca: "0", sinConexion: true });
+  assert.equal(a.length, 1);
+  assert.equal(a[0].datos.sin_conexion, true);
+  assert.equal(a[0].datos.rol, "cajero");
+});
+
+test("063: sin costo registrado o con costo por revisar (más de 3 veces el precio) no avisa ni bloquea", async () => {
+  const pu = Number(prod.precio_unidad);
+  const sin = await conCosto(U.cajera, prod.id, null, async (c) => (await c.query("select registrar_venta($1) r", [ventaUnidad(prod.id)])).rows[0].r);
+  assert.ok(sin.venta_id);
+  const rev = await conCosto(U.cajera, prod.id, pu * 4, async (c) => (await c.query("select registrar_venta($1) r", [ventaUnidad(prod.id)])).rows[0].r);
+  assert.ok(rev.venta_id);
+  const prev = await conCosto(U.cajera, prod.id, pu * 4, async (c) => (await c.query("select revisar_costo_venta($1) r", [{ empresa_id: E.A, sede_id: S.A, lineas: [{ producto_id: prod.id, presentacion: "unidad", cantidad: 1 }] }])).rows[0].r);
+  assert.deepEqual(prev.lineas, []);
+});
+
+test("063: la vista previa a la cajera solo dice «bajo costo»; al dueño le da la pérdida; descuento y precio guardado cuentan", async () => {
+  const pu = Number(prod.precio_unidad), costo = Math.round(pu * 0.9);
+  const lineas = [{ producto_id: prod.id, presentacion: "unidad", cantidad: 2 }, { producto_id: prod.id, presentacion: "unidad", cantidad: 1, descuento_pct: 30 }];
+  const p = { empresa_id: E.A, sede_id: S.A, lineas };
+  const caj = await conCosto(U.cajera, prod.id, costo, async (c) => (await c.query("select revisar_costo_venta($1) r", [p])).rows[0].r);
+  assert.equal(caj.lineas.length, 1, "solo la línea con 30 % de descuento queda bajo costo");
+  assert.deepEqual(Object.keys(caj.lineas[0]).sort(), ["bajo_costo", "i", "producto_id"], "a la cajera no le llega ninguna cifra");
+  assert.equal(caj.lineas[0].i, 1);
+  const due = await conCosto(U.carlos, prod.id, costo, async (c) => (await c.query("select revisar_costo_venta($1) r", [p])).rows[0].r);
+  const cobrado = Math.round(pu * 0.7);
+  assert.equal(due.lineas[0].costo_unidad, costo);
+  assert.equal(due.lineas[0].cobrado_unidad, cobrado);
+  assert.equal(due.lineas[0].perdida_unidad, costo - cobrado);
+  // El descuento general también baja de costo (aquí, toda la venta).
+  const gen = await conCosto(U.carlos, prod.id, costo, async (c) => (await c.query("select revisar_costo_venta($1) r", [{ ...p, descuento_pct: 20 }])).rows[0].r);
+  assert.equal(gen.lineas.length, 2);
+  // Precio guardado ya por debajo del costo (sin descuento).
+  const guard = await conCosto(U.carlos, prod.id, pu + 50, async (c) => (await c.query("select revisar_costo_venta($1) r", [{ ...p, lineas: [lineas[0]] }])).rows[0].r);
+  assert.equal(guard.lineas[0].perdida_unidad, 50);
+  // Otro usuario sin empresa: no.
+  await assert.rejects(conCosto(U.duenoB, prod.id, costo, (c) => c.query("select revisar_costo_venta($1)", [p])), /permiso/);
+});
+
+test("063: responsable de IVA: el costo sin IVA se compara con la base (caso Crema Yodora); el redondeo de menos de $1 no avisa", async (t) => {
+  await comoResponsable(t);
+  const { rows: [g] } = await pool.query(`select p.id, p.precio_caja::float pc from productos p where p.empresa_id = $1 and p.iva = 19 and p.activo and not p.requiere_formula
+    and p.unidades_por_caja = 1 and exists (select 1 from v_stock_vigente s where s.producto_id = p.id and s.unidades >= 3) order by p.nombre limit 1`, [E.A]);
+  assert.ok(g, "hay un producto con IVA y existencias");
+  const base = g.pc / 1.19;
+  const linea = (pct) => venta([{ producto_id: g.id, presentacion: "caja", cantidad: 1, descuento_pct: pct }], { pagos: [{ medio: "efectivo", valor: 1_000_000 }] });
+  // Costo sin IVA = 115 % de la base: con IVA es más que el precio → bajo costo, aunque el precio con IVA supere el costo sin IVA.
+  const costo = Math.round(base * 1.15 * 100) / 100;
+  assert.ok(g.pc > costo, "el precio con IVA es mayor que el costo sin IVA (el error del caso real)");
+  await assert.rejects(conCosto(U.cajera, g.id, costo, (c) => c.query("select registrar_venta($1)", [linea(0)])), /por debajo del costo/);
+  const prev = await conCosto(U.carlos, g.id, costo, async (c) => (await c.query("select revisar_costo_venta($1) r", [{ empresa_id: E.A, sede_id: S.A, lineas: [{ producto_id: g.id, presentacion: "caja", cantidad: 1 }] }])).rows[0].r);
+  assert.equal(prev.lineas[0].costo_con_iva, Math.round(costo * 1.19));
+  assert.equal(prev.lineas[0].responsable_iva, true);
+  // Costo $0,40 por encima de la base (precio = costo + IVA redondeado): no avisa.
+  const r = await conCosto(U.cajera, g.id, Math.round((base + 0.4) * 100) / 100, async (c) => (await c.query("select registrar_venta($1) r", [linea(0)])).rows[0].r);
+  assert.ok(r.venta_id);
+});

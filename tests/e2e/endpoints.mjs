@@ -144,6 +144,7 @@ const R = [
   { m: "POST", p: `/api/ventas/${U}/reenviar`, acceso: "sesion", rol: ["cajero", 403] },
   { m: "DELETE", p: `/api/ventas/${U}`, acceso: "sesion", basura: true },
   { m: "POST", p: "/api/ventas", acceso: "sesion", basura: true, rol: ["bodega", 403] },
+  { m: "POST", p: "/api/ventas/costo", acceso: "sesion", basura: true, rol: ["bodega", 403] },
   { m: "GET", p: "/api/documentos?estado=rechazado", acceso: "sesion", rol: ["cajero", 403] },
   { m: "GET", p: "/api/documentos?desde=x&hasta=y&pagina=-5&tipo=nada", acceso: "sesion" },
   // Bloque 3-B · DIAN complementaria: documento soporte, nota de ajuste, nota débito y XML (dueño/admin)

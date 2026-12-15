@@ -8,6 +8,9 @@ export type Producto = {
 };
 /** Línea de la venta. `antes`: precio que se le dijo al cliente en el pedido, si cambió desde entonces. */
 export type Linea = { key: string; p: Producto; presentacion: "caja" | "unidad"; cantidad: number; descuento: number /* % */; antes?: number };
+/** Línea vendida por debajo del costo de su lote (POST /api/ventas/costo, migración 063). Las cifras solo llegan al dueño y
+ *  al administrador; a la cajera, solo `bajo_costo`. Por presentación (caja o unidad) y en pesos. */
+export type AvisoCosto = { bajo_costo: true; perdida_unidad?: number; costo_unidad?: number; costo_con_iva?: number; cobrado_unidad?: number; responsable_iva?: boolean; iva?: number };
 export type Medio = "efectivo" | "transferencia" | "nequi" | "daviplata" | "tarjeta" | "bre_b" | "qr";
 export type Resultado = { provisional?: VentaEnCola; /** Tipo de documento de la venta (por si la respuesta no trae el documento DIAN). */ tipo?: "pos" | "factura"; venta: { venta_id: string; prefijo: string; numero: number; total: number; cambio: number; base: number; iva: number; credito?: boolean; vence_pago?: string | null; repetida?: boolean }; documento: { tipo: "pos" | "factura"; estado: string; cufe: string | null; simulado: boolean; ultimo_error: string | null } };
 /** Pedido del servidor (espera, domicilio, cotización) que está abierto en la caja. */

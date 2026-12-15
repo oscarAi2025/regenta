@@ -13,7 +13,7 @@ import { Hecho } from "./Hecho";
 import { Cobro } from "./Cobro";
 import { GuardarPedido, ListaPedidos, type DatosPedido, type PedidoGuardado } from "./Espera";
 import { borrarVentaLocal, guardarVentaLocal, leerVentaLocal } from "./venta-local";
-import { precioDe, unidadesDe, type Linea, type Medio, type PedidoVinculado, type Producto, type Resultado } from "./tipos";
+import { precioDe, unidadesDe, type AvisoCosto, type Linea, type Medio, type PedidoVinculado, type Producto, type Resultado } from "./tipos";
 
 const PLAZOS = [15, 30, 45, 60, 90];
 type DetallePedido = Omit<PedidoGuardado, "lineas"> & PedidoVinculado & { cliente_datos: Cliente | null; lineas: (Omit<PedidoGuardado["lineas"][number], "producto"> & { producto: Producto & { activo?: boolean } })[] };
@@ -155,7 +155,7 @@ export function Caja({ fiar, gerencia, empresa, nombreEmpresa, formulas, caja, r
 
   const limpiar = useCallback(() => {
     setLineas([]); setHecho(null); setCobrando(false); setRecibido(""); setMedio("efectivo"); setOtro(null); setDescGeneral(0); setError(""); setCliente(null); setCredito(false); setCred(null); setMotivoCredito(""); setFormula(FORMULA_VACIA);
-    setPedido(null); setMult(null); setRecuperada(false); setCobrado(null);
+    setPedido(null); setMult(null); setRecuperada(false); setCobrado(null); setConfirmadoBajo("");
     idem.current = crypto.randomUUID();
   }, []);
   const nueva = useCallback(() => {
@@ -282,8 +282,39 @@ export function Caja({ fiar, gerencia, empresa, nombreEmpresa, formulas, caja, r
   const faltaCorreo = tipoDoc === "factura" && !!cliente && !cliente.email && !esConsumidorFinal(cliente);
   // Tope de descuento de la cajera: línea y general combinados, igual que en la base (antes solo fallaba al confirmar).
   const descuentoExcedido = descuentoMax !== null && lineas.some((l) => 100 - (100 - l.descuento) * (100 - descGeneral) / 100 > descuentoMax + 0.001);
+  // Venta por debajo del costo (063): la base hace las cuentas con los lotes que se descontarían y es la que bloquea al
+  // registrar. Aquí solo se avisa: a la cajera sin cifras (no puede cobrarla); el dueño y el administrador la confirman a propósito.
+  const firmaCosto = useMemo(() => JSON.stringify([descGeneral, lineas.map((l) => [l.p.id, l.p.precio_caja, l.p.precio_unidad, l.presentacion, l.cantidad, l.descuento])]), [lineas, descGeneral]);
+  const [costos, setCostos] = useState<{ firma: string; porLinea: Record<string, AvisoCosto> }>({ firma: "", porLinea: {} });
+  const [revisarCosto, setRevisarCosto] = useState(0); // se sube para volver a preguntar (la base rechazó por costo)
+  useEffect(() => {
+    if (!lineas.length || !enLinea || hecho) { setCostos({ firma: "", porLinea: {} }); return; }
+    const ctl = new AbortController();
+    const ls = lineas, firma = firmaCosto;
+    const h = setTimeout(() => {
+      fetch("/api/ventas/costo", { method: "POST", headers: { "content-type": "application/json" }, signal: ctl.signal,
+        body: JSON.stringify({ descuento_pct: descGeneral, lineas: ls.map((l) => ({ producto_id: l.p.id, presentacion: l.presentacion, cantidad: l.cantidad, descuento_pct: l.descuento })) }) })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((j: { lineas?: (AvisoCosto & { i: number })[] } | null) => {
+          if (!j || ctl.signal.aborted) return;
+          const porLinea: Record<string, AvisoCosto> = {};
+          for (const f of j.lineas ?? []) { const l = ls[f.i]; if (l) porLinea[l.key] = f; }
+          setCostos({ firma, porLinea });
+        }).catch(() => {});
+    }, 250);
+    return () => { clearTimeout(h); ctl.abort(); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [firmaCosto, enLinea, hecho, revisarCosto]);
+  const bajoCosto = lineas.filter((l) => costos.porLinea[l.key]);
+  const hayBajoCosto = enLinea && bajoCosto.length > 0;
+  // La confirmación vale para estas líneas y estos precios: si algo cambia, se vuelve a pedir.
+  const firmaBajo = bajoCosto.map((l) => `${l.key}:${l.cantidad}:${l.descuento}:${precioDe(l)}`).join("|") + `|${descGeneral}`;
+  const [confirmadoBajo, setConfirmadoBajo] = useState("");
+  const bajoConfirmado = hayBajoCosto && confirmadoBajo === firmaBajo;
+  const bajoCostoBloquea = hayBajoCosto && (!gerencia || !bajoConfirmado);
+  const perdidaVenta = bajoCosto.reduce((a, l) => a + (costos.porLinea[l.key]?.perdida_unidad ?? 0) * l.cantidad, 0);
   const superaPos = tipoDoc === "pos" && topePos > 0 && totales.base > topePos;
-  const puedeCobrar = !superaPos && lineas.length > 0 && !lineas.some((l) => excede(lineas, l.p)) && !faltaCliente && !faltaFormula && !formulaSinRed && !faltaMotivo && !faltaCorreo && !descuentoExcedido;
+  const puedeCobrar = !superaPos && lineas.length > 0 && !lineas.some((l) => excede(lineas, l.p)) && !faltaCliente && !faltaFormula && !formulaSinRed && !faltaMotivo && !faltaCorreo && !descuentoExcedido && !bajoCostoBloquea;
   const preciosCambiados = lineas.filter((l) => l.antes !== undefined && l.antes !== precioDe(l)).length;
   // F9 o «Cobrar» con la fórmula incompleta llevan al primer dato que falta (lector y teclado no se quedan sin salida).
   const irAFormula = useCallback(() => {
@@ -312,6 +343,7 @@ export function Caja({ fiar, gerencia, empresa, nombreEmpresa, formulas, caja, r
           formula: pide ? (ex.datos ? { ...formula, verificada: true, paciente_doc: limpiarDoc(formula.paciente_doc) } : { ...FORMULA_VACIA, verificada: formula.verificada }) : null,
           // Lo que la persona ve en pantalla: si el precio cambió con la venta abierta, el servidor no cobra otro total.
           total_mostrado: Math.round(totales.total),
+          bajo_costo_confirmado: gerencia && bajoConfirmado,
     };
     try {
       const r = await fetch(pedido ? `/api/pedidos/${pedido.id}/cobrar` : "/api/ventas", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(cuerpo) });
@@ -327,7 +359,11 @@ export function Caja({ fiar, gerencia, empresa, nombreEmpresa, formulas, caja, r
         }));
         setRecibido(""); setError(j.error); return;
       }
-      if (!r.ok) { setError(typeof j.error === "string" ? j.error : "No se pudo registrar la venta"); return; }
+      if (!r.ok) {
+        setError(typeof j.error === "string" ? j.error : "No se pudo registrar la venta");
+        if (/debajo del costo/.test(String(j.error ?? ""))) { setCobrando(false); setRevisarCosto((n) => n + 1); } // la tirilla marca las líneas
+        return;
+      }
       setHecho({ ...j, tipo: j.documento?.tipo ?? tipoDoc }); setCobrando(false); setCobrado(pedido ? etiquetaPedido(pedido) : null); setPedido(null); setAviso("");
       setTimeout(() => buscador.current?.focus(), 0); // el lector queda listo para el siguiente cliente
       window.dispatchEvent(new CustomEvent("regenta:venta", { detail: { total: Number(j.venta?.total ?? 0), documento: j.documento?.estado ?? null } }));
@@ -572,11 +608,30 @@ export function Caja({ fiar, gerencia, empresa, nombreEmpresa, formulas, caja, r
             ) : (
               <ul className="px-6 py-2 divide-y divide-dashed divide-line max-h-[46vh] xl:max-h-[max(9rem,calc(100dvh-36rem))] overflow-auto">
                 {lineas.map((l) => (
-                  <LineaVenta key={l.key} l={l} general={descGeneral} sobra={excede(lineas, l.p)} domicilio={domicilios[l.p.id]}
+                  <LineaVenta key={l.key} l={l} general={descGeneral} sobra={excede(lineas, l.p)} domicilio={domicilios[l.p.id]} costo={enLinea ? costos.porLinea[l.key] ?? null : null}
                     onCambio={(c) => setLineas((ls) => ls.map((x) => (x.key === l.key ? { ...x, ...c } : x)))}
                     onQuitar={() => setLineas((ls) => ls.filter((x) => x.key !== l.key))} onListo={() => buscador.current?.focus()} />
                 ))}
               </ul>
+            )}
+            {hayBajoCosto && (
+              <div className="mx-6 mt-2 rounded-xl border-2 border-alerta bg-alerta-soft p-3" role="group" aria-label="Venta bajo costo">
+                <p className="text-sm font-semibold text-alerta">
+                  {bajoCosto.length === 1 ? "Un producto se vende" : `${bajoCosto.length} productos se venden`} por debajo del costo
+                  {gerencia && perdidaVenta > 0 ? <>: pierdes <span className="num">{pesos(perdidaVenta)}</span> en esta venta</> : ""}
+                </p>
+                {gerencia ? (bajoConfirmado ? (
+                  <p className="mt-1 text-[13px] text-ink/80">Confirmada a propósito: la venta queda a tu nombre en la auditoría.{" "}
+                    <button type="button" onClick={() => setConfirmadoBajo("")} className="underline font-semibold text-ink">Deshacer</button></p>
+                ) : <>
+                  <p className="mt-1 text-[13px] text-ink/80">Revisa el precio (¿escribiste el precio sin IVA o el del costo?). Si es una oferta o un producto gancho, confírmalo: queda a tu nombre en la auditoría.</p>
+                  <button type="button" onClick={() => { setConfirmadoBajo(firmaBajo); setError(""); }}
+                    className="mt-2 w-full sm:w-auto min-h-11 px-4 rounded-lg border-2 border-alerta bg-surface text-alerta text-sm font-semibold hover:bg-alerta hover:text-white">
+                    Vender bajo costo a propósito</button>
+                </>) : (
+                  <p className="mt-1 text-[13px] text-ink/80">No se puede cobrar así: corrige el precio o el descuento, o pide al dueño o al administrador que hagan la venta.</p>
+                )}
+              </div>
             )}
             {pide && <PanelFormula ex={ex} cfg={formulas} datos={formula} onCambio={setFormula} falta={faltaFormula} sinRed={formulaSinRed} />}
             {/* En PC la tirilla cabe en la ventana (las líneas se desplazan por dentro) y «Cobrar» queda a la vista. */}
@@ -611,7 +666,7 @@ export function Caja({ fiar, gerencia, empresa, nombreEmpresa, formulas, caja, r
                   className="w-full h-16 rounded-xl bg-cruz text-cruz-ink text-xl font-semibold disabled:opacity-40 flex items-center justify-center gap-3">
                   Cobrar <kbd className="!bg-transparent !text-white/80 !border-white/40">F9</kbd>
                 </button>
-                <p className="mt-3 text-center text-[13px] text-muted">{superaPos ? <>Supera 5 UVT ({pesos(topePos)} sin IVA): por norma va con factura electrónica. <button type="button" className="underline font-semibold text-ink" onClick={() => { setTipoDoc("factura"); setError(""); }}>Cambiar a factura</button> (sirve «Consumidor final»)</> : lineas.some((l) => excede(lineas, l.p)) ? "Hay más de lo que queda en existencias: baja la cantidad o vende por unidad" : faltaCliente && lineas.length > 0 ? "Elige o crea el cliente para facturar" : faltaCorreo && lineas.length > 0 ? "Escribe el correo del cliente: la factura electrónica lo necesita" : descuentoExcedido ? `Tu descuento máximo es ${descuentoMax} % (contando el general): bájalo o pide autorización al dueño` : faltaMotivo && lineas.length > 0 ? "Escribe el motivo para fiar por encima del cupo" : formulaSinRed ? "Sin internet no se venden productos que exigen registrar la fórmula" : faltaFormula && lineas.length > 0 ? <>Completa la fórmula médica para cobrar · <kbd>F9</kbd> te lleva al dato que falta</> : `${tipoDoc === "factura" ? "Factura electrónica de venta" : "Tiquete POS electrónico"} · el lote que vence antes sale primero`}</p>
+                <p className="mt-3 text-center text-[13px] text-muted">{superaPos ? <>Supera 5 UVT ({pesos(topePos)} sin IVA): por norma va con factura electrónica. <button type="button" className="underline font-semibold text-ink" onClick={() => { setTipoDoc("factura"); setError(""); }}>Cambiar a factura</button> (sirve «Consumidor final»)</> : lineas.some((l) => excede(lineas, l.p)) ? "Hay más de lo que queda en existencias: baja la cantidad o vende por unidad" : faltaCliente && lineas.length > 0 ? "Elige o crea el cliente para facturar" : faltaCorreo && lineas.length > 0 ? "Escribe el correo del cliente: la factura electrónica lo necesita" : bajoCostoBloquea ? (gerencia ? "Hay productos por debajo del costo: corrige el precio o confirma la venta bajo costo" : "Hay productos por debajo del costo: corrige el precio o pide al dueño o al administrador que hagan la venta") : descuentoExcedido ? `Tu descuento máximo es ${descuentoMax} % (contando el general): bájalo o pide autorización al dueño` : faltaMotivo && lineas.length > 0 ? "Escribe el motivo para fiar por encima del cupo" : formulaSinRed ? "Sin internet no se venden productos que exigen registrar la fórmula" : faltaFormula && lineas.length > 0 ? <>Completa la fórmula médica para cobrar · <kbd>F9</kbd> te lleva al dato que falta</> : `${tipoDoc === "factura" ? "Factura electrónica de venta" : "Tiquete POS electrónico"} · el lote que vence antes sale primero`}</p>
               </div>
             )}
             </div>
