@@ -526,3 +526,9 @@
 - Para exigir algo en la venta sin tocar registrar_venta (en producción su texto trae \r\n): trigger AFTER INSERT en ventas (las líneas ya están insertadas) + marca de transacción (`regenta.bajo_costo`) que pone el servidor. Sin marca (código viejo) no se rompe nada.
 - Un costo mal cargado no puede bloquear una venta: se reutiliza la regla de «costo por revisar» (más de 3 × el precio por unidad sin IVA) y diferencias de menos de $1 no cuentan.
 - Cambiar el precio a mano por debajo del 1 % del precio daba 400 (la línea admite hasta 99 % de descuento): ahora la caja lo dice antes.
+
+## 15/12/2026 · Datos de compras de CASTHER (Deisy) corregidos
+- Compras cargadas dos veces (n.º 5, 37, 38, 39 y 40): anuladas con anular_compra. Deisy ya había bajado a mano parte del duplicado con ajustes «DUPLICADO»: antes de anular se devolvieron esas unidades con un ajuste de conteo, para no descontarlas dos veces. Regla: antes de anular una compra duplicada, mirar los ajustes del lote.
+- Costo con IVA doble: en las facturas FGE el precio de los productos con IVA ya trae el IVA; al cargarlas se tomó como sin IVA y, siendo no responsable, se volvió a sumar el 19 %. Se corrigieron 265 líneas (41 compras) y 253 lotes dividiendo entre 1,19, con los valores originales guardados en auditoria (accion = correccion_costo_iva_doble). Hubo que desactivar un momento compra_lineas_proteger y compras_proteger (aprobado por Oscar).
+- Regla: al cargar una factura de Farmagenéricos a un cliente no responsable, el costo es el total pagado (precio con IVA): iva_pct 0 y costo = precio de la factura, sin multiplicar.
+- 9 líneas con errores de captura (sedas en metros, levotiroxina en unidades, etc.) quedan para revisar en tienda.
