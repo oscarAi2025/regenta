@@ -513,3 +513,10 @@
   la pantalla llegó y en 2,5 s la dirección no cambió, carga normal. Entregas, Iniciar conteo y el buscador (Ctrl+K) lo
   usan. Medido después: 0 de 40 colgadas (3 rescatadas por la guardia a ~2,7 s).
 - Regla: nunca router.push/replace/refresh directos; useIr() y useRefrescar(). tests/navegacion.test.mjs lo impide.
+
+## 15/12/2026 · Margen del no responsable de IVA (CASTHER)
+- Error: el cambio masivo de precios (calcular_cambio_precios, 036) sumaba el 19 % encima del precio con margen aunque la droguería no fuera responsable de IVA, y su costo ya trae el IVA pagado (042). A un no responsable le inflaba el precio y le mostraba un margen falso. Corregido en la 062 (tarifa de venta = 0 si no es responsable) con prueba en db.test.
+- Regla: todo cálculo de precio o margen debe usar la tarifa con la que la empresa VENDE (responsable_iva), no la del producto.
+- Cuando Oscar dice «15 % sobre el precio de compra» es precio = costo × 1,15 (margen 13,05 % sobre la venta), no margen del 15 % sobre la venta.
+- El IVA que un responsable (IA DEV) factura a un no responsable es correcto y obligatorio (E.T. arts. 420 y 437); para el comprador es costo. No se «devuelve» con notas crédito.
+- Antes de un cambio masivo de precios, cruzar costos contra la factura de origen: 12 productos de CASTHER tenían el costo de la caja metido como costo por unidad y habrían salido a precios absurdos; se excluyeron.

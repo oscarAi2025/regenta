@@ -46,8 +46,8 @@ export async function detallePrecios(c: Tx, empresa: string, id: string) {
     from cambios_precio k left join miembros m on m.empresa_id = k.empresa_id and m.user_id = k.usuario_id
     where k.id = $1 and k.empresa_id = $2`, [id, empresa])).rows[0];
   if (!k) return null;
-  const lineas: LineaCambio[] = (await c.query(`select l.producto_id, p.nombre, p.laboratorio, p.iva::float, p.unidades_por_caja upc, l.caja_antes::float, l.unidad_antes::float,
+  const lineas: LineaCambio[] = (await c.query(`select l.producto_id, p.nombre, p.laboratorio, (case when coalesce(e.responsable_iva, true) then p.iva else 0 end)::float iva, p.unidades_por_caja upc, l.caja_antes::float, l.unidad_antes::float,
       l.caja_despues::float, l.unidad_despues::float, p.precio_caja::float caja_hoy, p.precio_unidad::float unidad_hoy, l.costo_unidad::float costo, l.costo_heredado heredado, l.revertida
-    from cambio_precio_lineas l join productos p on p.id = l.producto_id where l.cambio_id = $1 order by p.nombre limit 3000`, [id])).rows;
+    from cambio_precio_lineas l join productos p on p.id = l.producto_id left join empresas e on e.id = p.empresa_id where l.cambio_id = $1 order by p.nombre limit 3000`, [id])).rows;
   return { ...k, lineas };
 }

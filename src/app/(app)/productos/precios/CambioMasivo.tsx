@@ -156,9 +156,9 @@ export function CambioMasivo({ opciones }: { opciones: Opciones }) {
         </fieldset>
         <div className="grid sm:grid-cols-2 gap-3">
           <div>
-            <label htmlFor="regla-valor" className="etiqueta">{regla === "margen" ? "Margen sobre el precio sin IVA (%)" : "Porcentaje (%)"}</label>
+            <label htmlFor="regla-valor" className="etiqueta">{regla === "margen" ? "Margen sobre el precio de venta (%)" : "Porcentaje (%)"}</label>
             <input id="regla-valor" className="campo num" inputMode="decimal" value={valor} onChange={(e) => setValor(e.target.value.replace(/[^\d,.]/g, "").slice(0, 6))} placeholder={regla === "margen" ? "Ej.: 30" : "Ej.: 5"} />
-            {regla === "margen" && <p className="text-sm text-muted mt-1">Margen = (precio sin IVA − costo) ÷ precio sin IVA, igual que en el resto de Regenta. El precio por unidad conserva su proporción con el de la caja.</p>}
+            {regla === "margen" && <p className="text-sm text-muted mt-1">Margen = (precio de venta − costo) ÷ precio de venta. Si eres responsable de IVA se calcula sobre el precio sin IVA; si no lo eres, tu costo ya incluye el IVA que pagaste y el precio no lleva IVA. El precio por unidad conserva su proporción con el de la caja.</p>}
           </div>
           <fieldset>
             <legend className="etiqueta">Redondeo hacia arriba</legend>

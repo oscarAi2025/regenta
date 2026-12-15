@@ -1660,6 +1660,22 @@ test("revertir avisa si un precio cambió después; con «parcial» revierte sol
   });
 });
 
+test("no responsable de IVA: el margen se calcula sobre su costo con IVA y el precio no lleva IVA encima (15/12/2026)", async () => {
+  // La demo (droguería A) es no responsable: el IVA de la compra es costo (042) y la venta no discrimina IVA.
+  assert.equal((await pool.query(`select responsable_iva r from empresas where id = $1`, [E.A])).rows[0].r, false);
+  await como(U.carlos, async (c) => {
+    const p = (await c.query(`select id, unidades_por_caja upc from productos where empresa_id = $1 and activo and iva = 19 and unidades_por_caja > 1 and not requiere_formula order by nombre offset 1 limit 1`, [E.A])).rows[0];
+    const prov = await proveedorDe(c, E.A, "Proveedor margen no responsable");
+    await c.query("select registrar_compra($1)", [compra(prov, [{ producto_id: p.id, lote: "MARG-NR", vence, unidades: 10, costo: 1000, costo_por: "unidad", iva_pct: 19 }])]);
+    const v = (await c.query(`select aplicar_cambio_precios($1) r`, [{ empresa_id: E.A, filtro: { tipo: "productos", valor: [p.id] }, regla: { tipo: "margen", valor: 15 }, redondeo: 50, simular: true }])).rows[0].r;
+    const l = v.lineas[0];
+    assert.equal(Number(l.costo), 1190, "su costo es lo que pagó, con IVA");
+    assert.equal(Number(l.iva), 0, "vende sin IVA");
+    assert.equal(Number(l.caja_despues), Math.ceil(1190 * p.upc / 0.85 / 50) * 50, "sin el 19 % encima");
+    assert.ok(Number(l.margen_despues) >= 15 && Number(l.margen_despues) < 16, String(l.margen_despues));
+  });
+});
+
 test("margen objetivo sobre el último costo SIN IVA de la compra; sin costo queda igual; costo heredado se advierte", async (t) => {
   await comoResponsable(t);
   await como(U.carlos, async (c) => {
