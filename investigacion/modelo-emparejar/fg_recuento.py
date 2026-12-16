@@ -38,3 +38,27 @@ for t in (0.85, 0.9):
     dud = [(c["q"], c["c"][0][1]) for i, c in enumerate(casos) if acc[i] and not yte[i] and cifras(c["q"]) != cifras(c["c"][0][1])]
     print(f"umbral {t} + vetos: decide solo {(acc & presm).sum()} de {presm.sum()} productos ({(acc & presm).sum()/presm.sum():.0%}) · trampas aceptadas {(acc & ~presm).sum()} · por revisar con cifra distinta {len(dud)} ({len(dud)/acc.sum():.1%})")
     json.dump(dud, open(M + f"dudosos-v-{t}.json", "w"), ensure_ascii=False)
+# Veto 3: variantes. Si una palabra que distingue variante está en un nombre y no en el otro, no acepta solo.
+VAR = set("""zero forte plus kids kid nino ninos ninas infantil pediatrico junior baby bebe adulto adultos men hombre mujer women
+mini max extra ultra sport sin light lite original clasico clasica intense intensive fresh cool menta mint fresa uva naranja limon
+mandarina cereza chocolate vainilla coco miel cafe tropical frutos frutal sandia manzana durazno hidratacion hidratante reparacion
+repair control caspa grasa seca mixta sensible sensitive aclarante antiacne nocturna noche dia solucion suspension bucofaringeo
+oral otica oftalmica topica jarabe gotas spray crema gel locion polvo talco tabletas capsulas grageas inyectable refill refills
+recarga repuesto interdental ortodoncia dental clean flem duo compuesto compositum nf retard xr lp""".split())
+def variantes(s): return set(s.split()) & VAR
+def pack(s): return set(re.findall(r"\b(\d+)\s*x\s*\d+", s)) | set(re.findall(r"\bx\s*(\d+)\s*unidades\b|\b(\d+)\s*unidades\b", s) and ["u"])
+print()
+res = {}
+for t in (0.85, 0.9):
+    def ok(c):
+        q, k_ = c["q"], c["c"][0][1]
+        if dosis(q) and dosis(q) != dosis(k_): return False
+        if cont(q) and cont(k_) and cont(q) != cont(k_): return False
+        if set(re.findall(r"\b\d+\s*x\s*\d+", q)) != set(re.findall(r"\b\d+\s*x\s*\d+", k_)): return False
+        if variantes(q) ^ variantes(k_): return False
+        return True
+    v = np.array([ok(c) for c in casos]); acc = (pt >= t) & v; presm = np.array([c["ean"] is not None for c in casos])
+    otros = [(c["q"], c["c"][0][1], c["ean"] is None) for i, c in enumerate(casos) if acc[i] and not yte[i]]
+    print(f"umbral {t} + vetos de dosis, contenido, unidades y variante: decide solo {(acc & presm).sum()} de {presm.sum()} ({(acc & presm).sum()/presm.sum():.0%}) · "
+          f"mismo código de barras {(acc & yte).sum()} · otro código (para revisar a mano) {len(otros)} · trampas aceptadas {(acc & ~presm).sum()}")
+    json.dump(otros, open(M + f"revisar-{t}.json", "w"), ensure_ascii=False)

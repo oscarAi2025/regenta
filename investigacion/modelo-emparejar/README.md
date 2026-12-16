@@ -34,4 +34,6 @@ entre 15.157 de Axa, 2.012 trampas (código de barras que no está en Axa) y 4.6
   (Oscar, 16/12: «losartán Laproff 50 mg x300 = losartán 50 mg caja x300 Laproff, es lo mismo»).
 - Juez (`fg_juez.py` + vetos de `fg_recuento.py`): nunca acepta solo si cambia la dosis, el contenido o el número de
   unidades. Con umbral 0,9 decide solo el 59 % de los productos; los fallos que quedan son variantes («Zero», «Forte»,
-  «Hidratación» frente a «Fuerza de raíz», 3 x 20 frente a x 20): siguiente paso, vetar variantes.
+  «Hidratación» frente a «Fuerza de raíz», 3 x 20 frente a x 20).
+- Con el veto de variantes (umbral 0,9): decide solo el 44 % (884 de 2.012); revisión manual de lo aceptado con otro
+  código de barras: 37 de 48 son el mismo producto, 11 errores de 920 aceptados (1,2 %).
