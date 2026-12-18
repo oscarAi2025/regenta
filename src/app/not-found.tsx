@@ -13,6 +13,7 @@ export default function NoEncontrado() {
         <div className="flex flex-wrap justify-center gap-2 mt-2">
           <Link href="/inicio" className="btn-primario">Ir al inicio</Link>
           <Link href="/ventas" className="btn-borde">Ver ventas</Link>
+          <Link href="/" className="btn-borde">Conocer Regenta</Link>
         </div>
       </div>
     </main>

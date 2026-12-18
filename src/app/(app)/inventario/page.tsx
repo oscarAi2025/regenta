@@ -73,7 +73,7 @@ export default async function Inventario({ searchParams }: { searchParams: Promi
       where c.empresa_id = $1 and c.estado = 'por_costear' order by c.creado limit 30`, [s.empresa])).rows as { id: string; numero: number; numero_factura: string; proveedor: string }[] : [];
     const conteo = puede.moverInventario(s.rol) ? ((await c.query(`select numero from conteos where empresa_id = $1 and estado = 'abierto' order by creado limit 1`, [s.empresa])).rows[0]?.numero as number | undefined) ?? null : null;
     // «Pídelo a Farmagenéricos»: lo que se vende y se acabó (venta en los últimos 60 días) o quedó bajo su stock mínimo.
-    const faltan = puede.moverInventario(s.rol) ? (await c.query(`select e.pedir_farmagenericos fg, (select count(*)::int from productos p
+    const faltan = puede.moverInventario(s.rol) ? (await c.query(`select (e.pedir_farmagenericos and not e.demo) fg, (select count(*)::int from productos p
         left join lateral (select coalesce(sum(unidades), 0) u from v_stock_vigente where producto_id = p.id) st on true
         where p.empresa_id = $1 and p.activo and ((p.stock_minimo > 0 and st.u < p.stock_minimo * p.unidades_por_caja)
           or (st.u <= 0 and exists (select 1 from venta_lineas vl join ventas v on v.id = vl.venta_id where vl.producto_id = p.id and v.empresa_id = $1 and v.creado > now() - interval '60 days')))) n

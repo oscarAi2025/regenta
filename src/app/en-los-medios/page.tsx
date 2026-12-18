@@ -34,7 +34,7 @@ export default function EnLosMedios() {
       },
     },
     {
-      "@context": "https://schema.org", "@type": "Organization", name: "Farmagenéricos Colombia", url: SITIO, email: CORREO, telephone: TELEFONO, sameAs: [LINKEDIN],
+      "@context": "https://schema.org", "@type": "Organization", name: "Regenta", legalName: "IA DEV INVESTIMENTS COLOMBIA S.A.S.", url: SITIO, email: CORREO, telephone: TELEFONO, sameAs: [LINKEDIN],
       subjectOf: PRENSA.map((n) => ({ "@type": "NewsArticle", headline: n.titulo, url: n.url, datePublished: n.fecha })),
     },
   ];

@@ -4,7 +4,7 @@ import { Pie } from "@/components/landing/Pie";
 import { metaPublica } from "@/lib/seo";
 import { CORREO, TELEFONO } from "@/lib/sitio";
 
-export const metadata: Metadata = metaPublica("/privacidad", "Política de tratamiento de datos personales | Regenta", "Cómo trata Regenta, de Farmagenéricos Colombia, los datos personales de clientes y usuarios conforme a la Ley 1581 de 2012.");
+export const metadata: Metadata = metaPublica("/privacidad", "Política de tratamiento de datos personales | Regenta", "Cómo trata Regenta, de IA DEV INVESTIMENTS COLOMBIA S.A.S., los datos personales de clientes y usuarios conforme a la Ley 1581 de 2012.");
 
 export default function Privacidad() {
   return (
@@ -12,7 +12,7 @@ export default function Privacidad() {
       <CabeceraPublica />
       <main className="max-w-3xl mx-auto px-4 sm:px-6 py-12 grid gap-5 text-[17px] leading-relaxed">
         <h1 className="font-cond text-[40px] sm:text-[52px] leading-[1]" style={{ fontWeight: 700 }}>Política de tratamiento de datos personales</h1>
-        <p><b>Responsable:</b> IA DEV INVESTIMENTS COLOMBIA S.A.S., NIT 901.845.370-5, propietaria del establecimiento Farmagenéricos Colombia y de Regenta, Ibagué, Tolima. Contacto: {CORREO} · {TELEFONO}.</p>
+        <p><b>Responsable:</b> IA DEV INVESTIMENTS COLOMBIA S.A.S., NIT 901.845.370-5, propietaria de Regenta, Ibagué, Tolima. Contacto: {CORREO} · {TELEFONO}.</p>
         <h2 className="font-cond text-3xl" style={{ fontWeight: 700 }}>Qué datos y para qué</h2>
         <p>Los datos que nos das al pedir una demostración o contratar (nombre, empresa, NIT o cédula, correo y celular) se usan para contactarte, activar y facturar tu plan y darte soporte. Los pagos con tarjeta internacional los procesa Stripe y los cobra IA DEV INVESTMENTS LLC (EE. UU.), sociedad del mismo grupo; los pagos por Wompi los procesa esa pasarela, y los pagos con QR se hacen desde la app de tu banco a la cuenta Bancolombia de IA DEV INVESTIMENTS COLOMBIA S.A.S. En todos los casos, Regenta no recibe ni guarda los datos de tu tarjeta o tu cuenta bancaria.</p>
         <p>Los datos que cada droguería registra en Regenta (sus clientes, ventas e inventario) son de esa droguería: Regenta los guarda y procesa por encargo suyo, y cada empresa solo puede ver los propios. Para prestar el servicio nos apoyamos en encargados: el alojamiento de la base de datos y del sitio, y el servicio que transmite los documentos electrónicos a la DIAN, que solo los usan para ese fin.</p>

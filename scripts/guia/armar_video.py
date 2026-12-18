@@ -29,7 +29,7 @@ def card_inicio():
     d.text((345, 430), "Facturación e IA para el sector farmacéutico", font=F("Barlow-SemiBold.ttf", 40), fill=TEAL)
     d.text((160, 600), "Guía de usuario en video", font=F("BarlowSemiCondensed-Bold.ttf", 86), fill="white")
     d.text((160, 710), "Tu primer acceso y el uso de Regenta, pestaña por pestaña", font=F("Barlow-Medium.ttf", 42), fill=(203, 213, 225))
-    d.text((160, 960), "regenta.pro · by Farmagenéricos Colombia", font=F("Barlow-Medium.ttf", 30), fill=(148, 163, 184))
+    d.text((160, 960), "regenta.pro · by IA DEV Investments", font=F("Barlow-Medium.ttf", 30), fill=(148, 163, 184))
     im.save(f"{V}/tmp/inicio.png")
 def card_cap(n, titulo):
     im = Image.new("RGB", (1920, 1080), INK); d = ImageDraw.Draw(im)
@@ -49,7 +49,7 @@ def card_fin():
     d.text((160, 480), "Pregúntale a Regenta IA dentro del programa", font=F("Barlow-Medium.ttf", 46), fill=(203, 213, 225))
     d.text((160, 560), "WhatsApp +57 321 214 1970", font=F("Barlow-SemiBold.ttf", 54), fill=TEAL)
     d.text((160, 640), "gerencia@farmagenericoscolombia.com", font=F("Barlow-SemiBold.ttf", 54), fill=TEAL)
-    d.text((160, 960), "regenta.pro · by Farmagenéricos Colombia", font=F("Barlow-Medium.ttf", 30), fill=(148, 163, 184))
+    d.text((160, 960), "regenta.pro · by IA DEV Investments", font=F("Barlow-Medium.ttf", 30), fill=(148, 163, 184))
     im.save(f"{V}/tmp/fin.png")
 def lienzo(nombre):
     """Imagen 3840×2160 para el zoom: las verticales (celular) van centradas sobre fondo de marca."""

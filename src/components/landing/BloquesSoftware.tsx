@@ -61,7 +61,7 @@ export function BloquesSoftware({ p }: { p: Pagina }) {
           <p className="font-cond text-[56px] leading-none texto-degradado" style={{ fontWeight: 700 }} aria-hidden="true">9 nov.</p>
           <div>
             <h2 className="font-cond text-[30px] leading-tight" style={{ fontWeight: 700 }}>Lo usamos nosotros</h2>
-            <p className="mt-2 text-[17px] leading-relaxed text-ink/85">Regenta la hace Farmagenéricos Colombia, distribuidora de medicamentos de Ibagué, y es el sistema con el que facturamos. La primera factura electrónica real emitida con Regenta fue aceptada por la DIAN el 9 de noviembre de 2026. Lo que ves en la demo es lo que usamos todos los días.</p>
+            <p className="mt-2 text-[17px] leading-relaxed text-ink/85">Regenta es el sistema con el que facturamos nuestra propia operación farmacéutica en Ibagué. La primera factura electrónica real emitida con Regenta fue aceptada por la DIAN el 9 de noviembre de 2026. Lo que ves en la demo es lo que usamos todos los días.</p>
           </div>
         </div>
       </section>

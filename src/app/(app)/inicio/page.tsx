@@ -65,7 +65,7 @@ export default async function Inicio() {
              (select count(*) from r)::int lotes,
              (select coalesce(sum(valor_en_riesgo), 0) from r)::float riesgo,
              (select json_build_object('nombre', nombre, 'lote', lote, 'unidades', unidades_en_riesgo, 'valor', valor_en_riesgo, 'dias', dias) from r order by coalesce(valor_en_riesgo, unidades_en_riesgo) desc limit 1) top_riesgo,
-             (select pedir_farmagenericos from empresas where id = $1) fg`, [s.empresa])).rows[0] as
+             (select pedir_farmagenericos and not demo from empresas where id = $1) fg`, [s.empresa])).rows[0] as
       { fg: boolean; pedir: number; agotan: number; agotan_top: { nombre: string; dias: number }[]; lotes: number; riesgo: number; top_riesgo: { nombre: string; lote: string; unidades: number; valor: number | null; dias: number } | null } : null;
     const hoyPatron = (await c.query(`select nombre, frente_al_promedio from patron_semanal($1) where dia = extract(isodow from (now() at time zone 'America/Bogota'))::int`, [s.empresa])).rows[0] as { nombre: string; frente_al_promedio: number | null } | undefined;
     const invima = (await c.query(`select count(*) filter (where nivel is not null and revisada is null)::int pendientes,

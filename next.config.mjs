@@ -1,6 +1,7 @@
 /** Cabeceras de seguridad en todas las respuestas. La tirilla (/tiquete) se deja enmarcar solo por el propio sitio:
- *  la caja la imprime desde un iframe oculto sin salir de la venta. La factura del proveedor de una compra, igual. */
-const csp = (marco) => ["default-src 'self'", `script-src 'self' 'unsafe-inline'${process.env.NODE_ENV === "development" ? " 'unsafe-eval'" : ""}`, "style-src 'self' 'unsafe-inline'", "img-src 'self' data: blob: https://www.comparasoftware.co", "font-src 'self' data:", "connect-src 'self'", "frame-src https://www.youtube-nocookie.com", `frame-ancestors ${marco}`, "base-uri 'self'", "form-action 'self'", "object-src 'none'"].join("; ");
+ *  la caja la imprime desde un iframe oculto sin salir de la venta. La factura del proveedor de una compra, igual.
+ *  Por eso frame-src lleva 'self' además de YouTube: sin él la caja no imprime (18/12/2026). */
+const csp = (marco) => ["default-src 'self'", `script-src 'self' 'unsafe-inline'${process.env.NODE_ENV === "development" ? " 'unsafe-eval'" : ""}`, "style-src 'self' 'unsafe-inline'", "img-src 'self' data: blob: https://www.comparasoftware.co", "font-src 'self' data:", "connect-src 'self'", "frame-src 'self' https://www.youtube-nocookie.com", `frame-ancestors ${marco}`, "base-uri 'self'", "form-action 'self'", "object-src 'none'"].join("; ");
 const comunes = [
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "Referrer-Policy", value: "same-origin" },

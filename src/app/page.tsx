@@ -62,9 +62,9 @@ export default function Portada() {
     { "@context": "https://schema.org", "@type": "SoftwareApplication", name: "Regenta", applicationCategory: "BusinessApplication", applicationSubCategory: "Software de facturación electrónica e inventario para droguerías y distribuidoras farmacéuticas",
       operatingSystem: "Web", inLanguage: "es-CO", description: DESCRIPCION, url: SITIO, image: `${SITIO}/capturas/og.png`,
       offers: { "@type": "AggregateOffer", priceCurrency: "COP", lowPrice: Math.min(...PLANES.filter((p) => p.precio).map((p) => p.precio!)), highPrice: Math.max(...PLANES.filter((p) => p.precio).map((p) => p.precio!)), offerCount: PLANES.filter((p) => p.precio).length, url: `${SITIO}/precios` },
-      publisher: { "@type": "Organization", name: "Farmagenéricos Colombia", email: CORREO, telephone: TELEFONO },
+      publisher: { "@type": "Organization", name: "Regenta", legalName: "IA DEV INVESTIMENTS COLOMBIA S.A.S.", email: CORREO, telephone: TELEFONO },
       featureList: ["Facturación electrónica: tiquete POS y factura de venta con cliente", "Venta a crédito con plazo y cartera con abonos", "Regenta IA: asistente con los datos de la droguería", "Pedido sugerido con las ventas", "Riesgo de vencimiento por lote", "Alertas sanitarias del INVIMA cruzadas con el inventario", "Caja POS con venta por unidad", "Inventario por lote y vencimiento (FEFO)", "Carga de productos desde Excel", "Usuarios con roles"] },
-    { "@context": "https://schema.org", "@type": "Organization", name: "Farmagenéricos Colombia", url: SITIO, email: CORREO, telephone: TELEFONO, logo: `${SITIO}/icon.svg`, sameAs: [LINKEDIN, ...PERFILES.map(([, u]) => u)] },
+    { "@context": "https://schema.org", "@type": "Organization", name: "Regenta", legalName: "IA DEV INVESTIMENTS COLOMBIA S.A.S.", url: SITIO, email: CORREO, telephone: TELEFONO, logo: `${SITIO}/icon.svg`, sameAs: [LINKEDIN, ...PERFILES.map(([, u]) => u)] },
     { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: PREGUNTAS.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) },
   ];
 
@@ -81,7 +81,7 @@ export default function Portada() {
           <div className="rejilla absolute inset-0" aria-hidden="true" />
           <div className="relative max-w-6xl mx-auto px-4 sm:px-6 pt-10 pb-16 lg:pt-16 lg:pb-24 grid lg:grid-cols-[1.05fr_.95fr] gap-12 items-center">
             <div>
-              <p className="pastilla bg-white/10 border border-white/15 text-white/90"><span className="size-2 rounded-full bg-amber-300" aria-hidden="true" />Respaldado por Farmagenéricos Colombia, mayorista farmacéutico</p>
+              <p className="pastilla bg-white/10 border border-white/15 text-white/90"><span className="size-2 rounded-full bg-amber-300" aria-hidden="true" />Hecho por un mayorista farmacéutico colombiano</p>
               <h1 className="mt-5 font-cond text-[38px] sm:text-[62px] lg:text-[72px] leading-[0.95] tracking-[-0.02em]" style={{ fontWeight: 700 }}>
                 Software para <span className="texto-degradado">droguerías y farmacias</span> con facturación electrónica e IA
               </h1>
@@ -190,7 +190,7 @@ export default function Portada() {
           <div>
             <p className="pastilla bg-teal-50 text-teal-800 border border-teal-200">Del sector, para el sector</p>
             <h2 className="mt-4 font-cond text-[40px] sm:text-[56px] leading-[0.95]" style={{ fontWeight: 700 }}>Lo hace un mayorista farmacéutico que surte droguerías todos los días.</h2>
-            <p className="mt-5 text-lg text-muted leading-relaxed max-w-[32em]">Farmagenéricos Colombia distribuye medicamentos a droguerías. Vemos de primera mano el agotado del sábado, la caja vencida al fondo del cajón y la alerta del INVIMA que nadie alcanzó a leer. Regenta junta ese conocimiento con un equipo de software e inteligencia artificial.</p>
+            <p className="mt-5 text-lg text-muted leading-relaxed max-w-[32em]">Distribuimos medicamentos a droguerías. Vemos de primera mano el agotado del sábado, la caja vencida al fondo del cajón y la alerta del INVIMA que nadie alcanzó a leer. Regenta junta ese conocimiento con un equipo de software e inteligencia artificial.</p>
             <div className="mt-7 flex flex-wrap gap-3"><Link href="/por-que-regenta" className="btn-oscuro h-12 px-6">Por qué Regenta es distinto</Link><BotonDemo texto="Probar gratis" className="btn-borde h-12 px-6" /></div>
           </div>
           <ul className="grid sm:grid-cols-2 gap-4">

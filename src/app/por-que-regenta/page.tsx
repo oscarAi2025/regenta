@@ -7,7 +7,7 @@ import { BarraMovil } from "@/components/landing/BarraMovil";
 import { BotonDemo } from "@/components/landing/BotonDemo";
 import { wa } from "@/lib/sitio";
 
-export const metadata: Metadata = metaPublica("/por-que-regenta", "Por qué Regenta: hecho por un distribuidor farmacéutico", "Regenta lo hace Farmagenéricos Colombia, distribuidor que surte droguerías. Conocemos el mostrador por dentro y lo convertimos en software con IA.");
+export const metadata: Metadata = metaPublica("/por-que-regenta", "Por qué Regenta: hecho por un distribuidor farmacéutico", "Regenta lo hace un distribuidor farmacéutico que surte droguerías. Conocemos el mostrador por dentro y lo convertimos en software con IA.");
 
 export default function PorQue() {
   return (
@@ -17,7 +17,7 @@ export default function PorQue() {
         <section className="fondo-hero text-white">
           <div className="max-w-4xl mx-auto px-4 sm:px-6 pt-12 pb-16">
             <h1 className="font-cond text-[46px] sm:text-[72px] leading-[0.92]" style={{ fontWeight: 700 }}>Los programas genéricos no saben lo que es un lote. Nosotros vivimos de eso.</h1>
-            <p className="mt-6 text-xl text-white/75 leading-relaxed">Regenta lo hace Farmagenéricos Colombia, un distribuidor farmacéutico que surte droguerías. No llegamos al sector desde afuera: llegamos al software desde el sector.</p>
+            <p className="mt-6 text-xl text-white/75 leading-relaxed">Regenta lo hace un distribuidor farmacéutico colombiano que surte droguerías. No llegamos al sector desde afuera: llegamos al software desde el sector.</p>
           </div>
         </section>
         <article className="max-w-3xl mx-auto px-4 sm:px-6 py-14 grid gap-10 text-[18px] leading-relaxed">

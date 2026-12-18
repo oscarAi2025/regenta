@@ -60,7 +60,7 @@ export function Pie() {
         </div>
       </div>
       <div className="border-t border-white/10">
-        <p className="max-w-6xl mx-auto px-4 sm:px-6 py-5 text-xs text-white/50">Regenta es un producto de Farmagenéricos Colombia, establecimiento de IA DEV INVESTIMENTS COLOMBIA S.A.S., NIT 901.845.370-5, Ibagué, Tolima. Google Play y el logotipo de Google Play son marcas comerciales de Google LLC.</p>
+        <p className="max-w-6xl mx-auto px-4 sm:px-6 py-5 text-xs text-white/50">Regenta es un producto de IA DEV INVESTIMENTS COLOMBIA S.A.S., NIT 901.845.370-5, Ibagué, Tolima. Google Play y el logotipo de Google Play son marcas comerciales de Google LLC.</p>
       </div>
     </footer>
   );

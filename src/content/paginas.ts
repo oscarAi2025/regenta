@@ -143,7 +143,7 @@ export const PAGINAS: Pagina[] = [
     titulo: "Software para distribuidoras de medicamentos | Regenta",
     descripcion: "Factura electrónica a droguerías con NIT, venta por caja, crédito con plazo y cartera, inventario por lote y vencimiento, alertas INVIMA y pedido sugerido.",
     h1: "Software para distribuidoras de medicamentos",
-    entradilla: "Lo hace Farmagenéricos Colombia, que también es distribuidora: le vendemos a droguerías todos los días. Regenta te deja facturar a tus clientes con NIT, venderles a crédito y cobrar, mientras cuidas cada lote y cada fecha de vencimiento en tu bodega.",
+    entradilla: "Lo hace un equipo que también es distribuidora: le vendemos a droguerías todos los días. Regenta te deja facturar a tus clientes con NIT, venderles a crédito y cobrar, mientras cuidas cada lote y cada fecha de vencimiento en tu bodega.",
     captura: { src: "/capturas/cartera.webp", alt: "Cartera de una distribuidora en Regenta con saldos y vencimientos por cliente" },
     beneficios: [
       ["Factura electrónica a tus clientes", "Buscas la droguería por NIT o la creas en segundos; Regenta calcula el dígito de verificación."],
@@ -283,7 +283,7 @@ export const PAGINAS: Pagina[] = [
         "Cruza las alertas oficiales del INVIMA con tus lotes, registros y productos, y guarda la constancia de lo que revisaste para la visita de la secretaría de salud. Y Regenta IA responde en lenguaje normal con los datos de tu farmacia.",
 ] },
       { h2: "Hecho por gente del sector", p: [
-        "Regenta lo hace Farmagenéricos Colombia, un distribuidor farmacéutico que surte droguerías. Por eso piensa como un regente y no como una tienda: el lote, la fecha y la norma están en cada pantalla.",
+        "Regenta lo hace un distribuidor farmacéutico que surte droguerías. Por eso piensa como un regente y no como una tienda: el lote, la fecha y la norma están en cada pantalla.",
 ] },
     ],
     preguntas: [["¿Sirve para una farmacia-droguería?", "Sí: caja, inventario por lote y vencimientos son los mismos. Si haces preparaciones magistrales, esa parte no la maneja Regenta."]],

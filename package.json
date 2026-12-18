@@ -1,7 +1,7 @@
 {
   "name": "regenta",
   "private": true,
-  "description": "Regenta by Farmagenéricos Colombia — POS en la nube con facturación DIAN e inventario por lote para droguerías",
+  "description": "Regenta — POS en la nube con facturación DIAN e inventario por lote para droguerías",
   "scripts": {
     "dev": "next dev -p 4500",
     "build": "next build",

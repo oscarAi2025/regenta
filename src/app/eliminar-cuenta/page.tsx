@@ -16,7 +16,7 @@ export default function EliminarCuenta() {
       <CabeceraPublica />
       <main className="max-w-3xl mx-auto px-4 sm:px-6 py-12 grid gap-5 text-[17px] leading-relaxed">
         <h1 className="font-cond text-[40px] sm:text-[52px] leading-[1]" style={{ fontWeight: 700 }}>Eliminar tu cuenta de Regenta</h1>
-        <p>Regenta es el software de facturación electrónica, caja e inventario para droguerías de IA DEV INVESTIMENTS COLOMBIA S.A.S. (NIT 901.845.370-5), propietaria de Farmagenéricos Colombia. Aquí te explicamos cómo pedir que eliminemos tu cuenta y qué pasa con tus datos.</p>
+        <p>Regenta es el software de facturación electrónica, caja e inventario para droguerías de IA DEV INVESTIMENTS COLOMBIA S.A.S. (NIT 901.845.370-5). Aquí te explicamos cómo pedir que eliminemos tu cuenta y qué pasa con tus datos.</p>
 
         <h2 className={h2} style={{ fontWeight: 700 }}>Si eres cajero o empleado</h2>
         <p>Tu usuario lo crea y lo administra el dueño de la droguería. Pídele que te desactive en <b>Equipo</b> dentro de Regenta: tu usuario queda desactivado al instante y ya no puede entrar. Si prefieres pedirlo tú directamente, escríbenos con los datos de abajo.</p>

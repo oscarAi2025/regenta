@@ -539,3 +539,13 @@
 - `scripts/alegra-a-migracion.mjs` convierte la exportación al formato MIG_DIR (y el archivo de la consola). Los datos van fuera del repositorio.
 - La suite llevaba sin correr con datos reales desde el 17/11 y se había quedado atrás de dos reglas posteriores: los inactivos con saldo no entran (auditoría 17/11) y lo facturado en Alegra es neto de las notas crédito (11/11). Además tenía fijas las cifras del 09/11. Corregida: espera esas reglas y calcula las cifras desde el archivo. 73/73, 3 de 3 veces.
 - De los datos reales: un contacto que en Alegra solo es «proveedor» (INVERSIONES AMADO) también compra, así que el convertidor lo incluye como cliente. Además, Alegra tiene a DISTRIBUIDORA ROMA repetida con el mismo NIT y se deja una.
+
+## 18/12/2026 · Auditoría: la CSP de YouTube dejó la caja sin imprimir
+- Añadir `frame-src` a la CSP sustituye a `default-src` para TODOS los iframes: con solo YouTube, el navegador bloqueó el
+  iframe propio con el que la caja imprime la tirilla y el visor de la factura del proveedor. Regla: al tocar la CSP,
+  `'self'` se queda en cada directiva que lo necesite, y antes del push corren caja.mjs y facturacion.mjs (las dos lo
+  detectan por «sin errores de JavaScript»).
+- Regla de Oscar (17-18/12): la web, la demo, los correos y Regenta IA no nombran a Farmagenéricos, ni el Plan Socio, ni
+  proveedores de medicamentos. auditoria.mjs lo vigila en cada página pública (PROHIBIDOS). La demo es parte de la web.
+- Un `error.tsx` en (app) o en la raíz hizo volver el React 418 (4 de 100 visitas); `global-error.tsx` solo, 0 de 200.
+  Para el error en español basta global-error: Next siempre lo monta y no cambia el árbol.

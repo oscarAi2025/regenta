@@ -8,7 +8,7 @@ import { scriptApp, scriptSw } from "@/lib/app-movil";
 
 export const metadata: Metadata = {
   title: { default: "Regenta", template: "%s · Regenta" },
-  description: "Regenta by Farmagenéricos Colombia: software de facturación electrónica y gestión para droguerías, farmacias y distribuidoras farmacéuticas.",
+  description: "Regenta: software de facturación electrónica y gestión para droguerías, farmacias y distribuidoras farmacéuticas.",
   metadataBase: new URL(SITIO),
   icons: { apple: "/apple-touch-icon.png" },
   // Propiedad de regenta.pro en Google Search Console (etiqueta HTML de verificación).
