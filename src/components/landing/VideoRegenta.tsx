@@ -12,10 +12,16 @@ export const VIDEOS_REGENTA = {
     descripcion: "Caja POS y factura electrónica DIAN para droguerías con Regenta: POS electrónico, certificado digital y habilitación incluidos, inventario por lote y asistente con IA.",
     fecha: "2026-12-18T07:27:00+01:00",
   },
+  pos: {
+    id: "JPv8v0aBTXI",
+    titulo: "Software POS para Droguerías y Farmacias en Colombia con IA | Regenta",
+    descripcion: "Caja POS para droguerías y farmacias en Colombia: venta por código de barras, por caja o por unidad, POS electrónico DIAN, inventario por lote y asistente con IA.",
+    fecha: "2026-12-18T08:07:00+01:00",
+  },
 } as const;
 
 /** Qué vídeo va en cada página de software (el resto lleva el general). */
-export const videoDePagina = (ruta: string) => (/facturacion|farmacias|pos-drogueria/.test(ruta) ? VIDEOS_REGENTA.facturacion : VIDEOS_REGENTA.general);
+export const videoDePagina = (ruta: string) => (/pos-drogueria|farmacias|caja-pos/.test(ruta) ? VIDEOS_REGENTA.pos : /facturacion/.test(ruta) ? VIDEOS_REGENTA.facturacion : VIDEOS_REGENTA.general);
 
 export function VideoRegenta({ titulo = "Mira Regenta en tu droguería", video = VIDEOS_REGENTA.general }: { titulo?: string; video?: (typeof VIDEOS_REGENTA)[keyof typeof VIDEOS_REGENTA] }) {
   const v = video;
