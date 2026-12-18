@@ -14,6 +14,7 @@ import { Desfile } from "@/components/landing/Desfile";
 import { Sello } from "@/components/landing/Sello";
 import { IncluyeTodo } from "@/components/landing/IncluyeTodo";
 import { Cumplimiento } from "@/components/landing/Cumplimiento";
+import { VideoRegenta } from "@/components/landing/VideoRegenta";
 import { Oferta } from "@/components/landing/Oferta";
 import { Cambiate } from "@/components/landing/Cambiate";
 import { Testimonios } from "@/components/landing/Testimonios";
@@ -106,6 +107,7 @@ export default function Portada() {
 
         <EnLosMedios />
         <Cumplimiento />
+        <VideoRegenta titulo="Software para droguerías: mira Regenta funcionando" />
         <Desfile />
 
         {/* Lo que cuesta seguir igual (aversión a la pérdida, con cifras verificables). */}
