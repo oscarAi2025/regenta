@@ -89,7 +89,9 @@ const quedo = await q(`select p.externo_id, p.nombre, p.precio_caja::int, p.iva:
   from productos p left join v_stock_lotes s on s.producto_id = p.id and s.unidades <> 0 left join lote_costos lc on lc.lote_id = s.lote_id
   where p.empresa_id = $1 group by p.id`, [E]);
 const porExt = new Map(quedo.filter((x) => x.externo_id).map((x) => [x.externo_id, x]));
-const malos = productos.filter((p) => { const x = porExt.get(p.externo_id); return !x || x.u !== p.unidades || x.precio_caja !== p.precio_caja || x.iva !== p.iva || (p.unidades > 0 && (x.lotes !== p.lote.toUpperCase() || x.vence !== p.vence)); });
+// Un artículo inactivo en Alegra con saldo NO entra (saldo fantasma, auditoría 17/11/2026): queda inactivo y en cero.
+const entra = (p) => p.activo && p.unidades > 0;
+const malos = productos.filter((p) => { const x = porExt.get(p.externo_id); return !x || x.u !== (entra(p) ? p.unidades : 0) || x.precio_caja !== p.precio_caja || x.iva !== p.iva || (entra(p) && (x.lotes !== p.lote.toUpperCase() || x.vence !== p.vence)); });
 ok(porExt.size === productos.length && malos.length === 0, `los ${productos.length} productos de Alegra quedan con sus existencias, lote, vencimiento, precio e IVA`, malos.slice(0, 3).map((p) => `${p.nombre}: ${JSON.stringify(porExt.get(p.externo_id))} vs ${p.unidades} ${p.lote} ${p.precio_caja}`).join(" | "));
 const unidades = quedo.reduce((a, x) => a + x.u, 0), valor = Math.round(quedo.reduce((a, x) => a + x.valor, 0));
 const esperado = Math.round(conStock.reduce((a, p) => a + p.unidades * p.costo_unidad, 0));
@@ -99,7 +101,7 @@ const c1 = quedo.find((x) => x.externo_id === comun.externo_id);
 ok((await q(`select count(*)::int n from productos where empresa_id = $1 and lower(nombre) = lower($2)`, [E, comun.nombre]))[0].n === 1 && c1.lotes === comun.lote.toUpperCase(), "el producto que ya existía se reconoce por el nombre (no se duplica) y su lote viejo queda en cero");
 const aj = await q(`select a.numero, a.motivo, a.detalle, count(l.*)::int lineas from ajustes a join ajuste_lineas l on l.ajuste_id = a.id where a.empresa_id = $1 group by a.id`, [E]);
 ok(aj.length === 1 && aj[0].motivo === "conteo" && /Migración desde Alegra/.test(aj[0].detalle) && aj[0].lineas === 2, "lo que sobraba sale con UN ajuste numerado («Migración desde Alegra»)", JSON.stringify(aj));
-const vencidos = productos.filter((p) => p.unidades > 0 && p.vence < new Date().toISOString().slice(0, 10)).length;
+const vencidos = conStock.filter((p) => p.vence < new Date().toISOString().slice(0, 10)).length;
 const mov = await q(`select tipo, count(*)::int n from movimientos where empresa_id = $1 and creado > now() - interval '10 minutes' group by 1 order by 1`, [E]);
 ok(mov.find((m) => m.tipo === "inicial")?.n === conStock.length - vencidos + 2 && mov.find((m) => m.tipo === "ajuste")?.n === vencidos + 2, "cada lote de Alegra entra como inventario inicial con su costo (los ya vencidos, como ajuste)", JSON.stringify(mov) + ` vencidos ${vencidos}`);
 
@@ -181,8 +183,9 @@ await p.goto(`${B}/clientes/${cid}`);
 ok(/Compras en Alegra \(1/.test(await p.locator(`a[href="/ventas/historial?cliente=${cid}"]`).first().innerText().catch(() => "")), "la ficha del cliente enlaza sus compras en Alegra", p.url() + " " + (await p.locator("main").innerText()).slice(0, 400));
 // ── Historial de Alegra como informe: resumen, por mes, productos, clientes, páginas y Excel
 {
-  const vivas = ventas.filter((v) => v.estado !== "anulada");
-  const facturado = vivas.reduce((a, v) => a + v.total, 0);
+  // Lo facturado es neto de las notas crédito de devolución (lecciones 11/11/2026); las anuladas y los borradores no cuentan.
+  const vivas = ventas.filter((v) => v.estado === "pagada" || v.estado === "por_cobrar");
+  const facturado = vivas.reduce((a, v) => a + v.total - (v.devuelto ?? 0), 0);
   await p.goto(`${B}/ventas/historial`);
   const main = await p.locator("main").innerText();
   ok(main.includes(pesosTexto(facturado)) && main.includes(`${vivas.length.toLocaleString("es-CO")} documentos`), "el historial resume lo facturado en Alegra", `${pesosTexto(facturado)} · ${vivas.length}`);
@@ -214,8 +217,8 @@ ok(/Compras en Alegra \(1/.test(await p.locator(`a[href="/ventas/historial?clien
   const h1 = await readSheet(buf, 1), h2 = await readSheet(buf, 2);
   const lineasTot = ventas.reduce((a, v) => a + v.lineas.length, 0);
   ok(x.ok() && /spreadsheetml/.test(x.headers()["content-type"]) && h1.length === ventas.length + 1 && h2.length === lineasTot + 1, "el historial se descarga en Excel: todos los documentos y todas las líneas", `${h1.length - 1}/${ventas.length} · ${h2.length - 1}/${lineasTot}`);
-  const iTot = h1[0].indexOf("Total"), iEst = h1[0].indexOf("Estado");
-  ok(Math.round(h1.slice(1).filter((r) => r[iEst] !== "Anulada").reduce((a, r) => a + r[iTot], 0)) === Math.round(facturado), "el Excel suma lo mismo que Alegra");
+  const iTot = h1[0].indexOf("Total"), iDev = h1[0].indexOf("Notas crédito (devuelto)"), iEst = h1[0].indexOf("Estado");
+  ok(Math.round(h1.slice(1).filter((r) => r[iEst] === "Pagada" || r[iEst] === "Por cobrar").reduce((a, r) => a + r[iTot] - (r[iDev] ?? 0), 0)) === Math.round(facturado), "el Excel suma lo mismo que Alegra (total menos notas crédito)");
   const mes = [...meses].sort()[0];
   const enMes = ventas.filter((v) => v.fecha_hora.startsWith(mes)).length;
   await p.goto(`${B}/ventas/historial?desde=${mes}-01&hasta=${mes}-31`.replace(/-31$/, "-" + new Date(+mes.slice(0, 4), +mes.slice(5, 7), 0).getDate()));
@@ -238,7 +241,8 @@ ok(await p.getByText(comun.lote.toUpperCase()).count() >= 1, "el inventario mues
 const f2 = await fotos();
 await p.goto(`${B}/admin/clientes/${E}`); await p.waitForLoadState("networkidle");
 await p.locator('[data-prueba="archivo-migracion"]').setInputFiles(path.join(DIR, "migracion-farmagenericos.json"));
-await p.getByText(/872 productos/).waitFor();
+const archivo = JSON.parse(fs.readFileSync(path.join(DIR, "migracion-farmagenericos.json"), "utf8"));
+await p.getByText(`${archivo.productos.length.toLocaleString("es-CO")} productos`).waitFor();
 ok(await p.getByRole("button", { name: "Aplicar migración" }).isDisabled(), "no se aplica sin simular antes");
 await p.getByRole("button", { name: "Simular" }).click();
 await p.getByText("Simulación (no se ha cambiado nada)").waitFor({ timeout: 60000 });
@@ -246,7 +250,10 @@ ok(await p.getByText("Historial de ventas y cartera").count() === 1, "la consola
 await p.getByRole("button", { name: "Aplicar migración" }).click();
 await p.getByText("Migración aplicada").waitFor({ timeout: 120000 });
 const txt = await p.locator('[role="status"]').innerText();
-ok(/6 sin cambios/.test(txt) && /\$51\.881\.934 valor a costo/.test(txt) && /8\.670 unidades finales/.test(txt) && /1\.035 ya estaban/.test(txt), "la consola aplica y muestra el inventario y el historial de Alegra", txt.slice(0, 500));
+// Las cifras salen del archivo de esa exportación (antes estaban fijas a la del 09/11/2026: 8.670 unidades, $51.881.934).
+const es = (n) => Math.round(n).toLocaleString("es-CO");
+ok(txt.includes(`${es(proveedores.length)} sin cambios`) && txt.includes(`$${es(esperado)} valor a costo`) && txt.includes(`${es(unidades)} unidades finales`) && txt.includes(`${es(ventas.length)} ya estaban`),
+  "la consola aplica y muestra el inventario y el historial de Alegra", txt.slice(0, 500));
 const f3 = await fotos();
 ok(f3.productos === f2.productos && f3.clientes === f2.clientes && f3.historial === f2.historial && f3.ventas === f2.ventas, "aplicar desde la consola sobre lo ya migrado no duplica nada", `${JSON.stringify(f2)} → ${JSON.stringify(f3)}`);
 // Notas crédito de Alegra (11/11/2026): anulación completa → anulada; devolución parcial → devuelto, fuera de lo vendido.
