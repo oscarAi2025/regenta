@@ -84,7 +84,7 @@ figcaption{{display:flex;gap:4mm;margin-top:3.5mm;align-items:flex-start}} figca
 </style></head><body>
 <section class="portada"><div class="franja"></div><div class="marca">{LOGO}<div><b>Regenta</b><small>Facturación e IA para el sector farmacéutico</small></div></div>
 <h1>Guía de usuario</h1><p class="sub">Tu primer acceso y el uso de Regenta paso a paso, pestaña por pestaña: caja, factura electrónica, inventario por lote, cartera, cumplimiento y reportes.</p>
-<div class="pie"><span>regenta.pro · by Farmagenéricos Colombia</span><span>Versión de noviembre de 2026</span></div></section>
+<div class="pie"><span>regenta.pro · by IA DEV Investments</span><span>Versión de noviembre de 2026</span></div></section>
 <section class="indice"><h2>Contenido</h2><ol>{''.join(indice)}<li><span class="n">✓</span><span class="t">Atajos de teclado y roles</span></li></ol>
 <div class="antes"><h3>Antes de empezar</h3><ul><li>Un computador, tableta o celular con internet y un navegador actualizado (Chrome, Edge, Safari o Firefox).</li>
 <li>El correo con el que contrataste Regenta: ahí llega tu enlace para crear la contraseña.</li><li>Opcional: lector de código de barras, impresora térmica de tirilla (80 o 58 mm) e impresora para tamaño carta.</li>

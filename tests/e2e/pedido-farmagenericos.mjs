@@ -22,6 +22,12 @@ try {
   const carlos = await sesion(U.carlos), bodega = await sesion(U.bodega), cajera = await sesion(U.cajera);
   ok(antes === true, "el aviso viene encendido por defecto");
 
+  // ── En la demo pública no se nombra a Farmagenéricos (18/12/2026): ni aviso, ni botón, ni casilla en Mi droguería
+  for (const ruta of ["/inicio", "/inventario", "/prediccion?ver=pedido", "/equipo"])
+    ok(!/Farmagenéricos/.test((await ver(carlos, ruta)).t), `demo: ${ruta} no nombra a Farmagenéricos`);
+  // Desde aquí, la misma droguería como cliente real (las sesiones ya están abiertas).
+  await q(`update empresas set demo = false where id = $1`, [E]);
+
   // ── Encendido: avisos y botón
   const ini = await ver(carlos, "/inicio");
   ok(ini.s === 200 && /pídelos a Farmagenéricos/.test(ini.t) && /\/prediccion\?ver=pedido/.test(ini.t), "Inicio: «Te estás quedando sin N productos: pídelos a Farmagenéricos» lleva al pedido sugerido");
@@ -63,9 +69,9 @@ try {
 
   // ── La caja sigue igual
   const caja = await ver(carlos, "/caja");
-  ok(caja.s === 200 && !/Farmagenéricos/.test(caja.t.replace(/by Farmagenéricos Colombia/g, "")), "la caja no cambia");
+  ok(caja.s === 200 && !/Farmagenéricos/.test(caja.t), "la caja no cambia");
 } finally {
-  await q(`update empresas set pedir_farmagenericos = $2 where id = $1`, [E, antes]);
+  await q(`update empresas set pedir_farmagenericos = $2, demo = true where id = $1`, [E, antes]);
   await pool.end();
 }
 console.log(`\n${fallos} fallos`);

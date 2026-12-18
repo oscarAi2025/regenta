@@ -45,7 +45,7 @@ export function FormDemo() {
       {error && <p role="alert" className="sm:col-span-2 text-[#ffb4ab] font-semibold">{error}</p>}
       <div className="sm:col-span-2 flex flex-wrap items-center gap-3 pt-1">
         <button disabled={estado === "enviando"} className="btn-cta h-12 px-6 text-lg">{estado === "enviando" ? "Enviando…" : "Pedir demostración"}</button>
-        <p className="text-sm text-white/65 max-w-[30em]">Al enviar autorizas a Farmagenéricos Colombia a usar estos datos solo para contactarte sobre Regenta (Ley 1581 de 2012). Puedes pedir que los borremos escribiendo a {CORREO}.</p>
+        <p className="text-sm text-white/65 max-w-[30em]">Al enviar autorizas a IA DEV INVESTIMENTS COLOMBIA S.A.S. (Regenta) a usar estos datos solo para contactarte sobre Regenta (Ley 1581 de 2012). Puedes pedir que los borremos escribiendo a {CORREO}.</p>
       </div>
     </form>
   );

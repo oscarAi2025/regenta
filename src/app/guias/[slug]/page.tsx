@@ -50,7 +50,7 @@ export default async function PaginaGuia({ params }: { params: Promise<{ slug: s
   const url = `${SITIO}/guias/${g.slug}`;
   const ld = [
     { "@context": "https://schema.org", "@type": "Article", headline: g.h1, description: g.descripcion, inLanguage: "es-CO", datePublished: g.actualizada, dateModified: g.actualizada, mainEntityOfPage: url,
-      author: { "@type": "Organization", name: "Farmagenéricos Colombia" }, publisher: { "@type": "Organization", name: "Farmagenéricos Colombia" }, image: `${SITIO}/capturas/og.png` },
+      author: { "@type": "Organization", name: "Equipo de Regenta" }, publisher: { "@type": "Organization", name: "Regenta", legalName: "IA DEV INVESTIMENTS COLOMBIA S.A.S." }, image: `${SITIO}/capturas/og.png` },
     { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [
       { "@type": "ListItem", position: 1, name: "Regenta", item: `${SITIO}/` }, { "@type": "ListItem", position: 2, name: "Guías", item: `${SITIO}/guias` }, { "@type": "ListItem", position: 3, name: g.h1, item: url }] },
     { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: g.preguntas.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) },
@@ -63,7 +63,7 @@ export default async function PaginaGuia({ params }: { params: Promise<{ slug: s
       <main className="max-w-3xl mx-auto px-4 sm:px-6 pt-8 pb-16">
         <nav aria-label="Ruta" className="text-sm text-muted"><Link href="/" className="hover:underline">Regenta</Link> / <Link href="/guias" className="hover:underline">Guías</Link></nav>
         <h1 className="font-cond text-[38px] sm:text-[54px] leading-[1] tracking-[-0.01em] mt-3" style={{ fontWeight: 700 }}>{g.h1}</h1>
-        <p className="mt-3 text-sm text-muted">Actualizada el {fecha(g.actualizada)} · Farmagenéricos Colombia</p>
+        <p className="mt-3 text-sm text-muted">Actualizada el {fecha(g.actualizada)} · Equipo de Regenta</p>
         <p className="mt-6 text-xl leading-relaxed">{g.entradilla}</p>
         {/* Arriba, no solo a mitad de la guía (01/12/2026): la mayoría de quien llega por una guía no baja hasta el final. */}
         <aside className="mt-6 rounded-2xl fondo-hero text-white p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center gap-3">

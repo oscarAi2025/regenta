@@ -42,7 +42,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           <Isotipo size={38} claro />
           <span className="hidden lg:block leading-none">
             <span className="block font-cond text-[24px] tracking-[-0.03em]" style={{ fontWeight: 700 }}>Regenta</span>
-            <span className="block text-[10.5px] text-white/50 mt-1">by Farmagenéricos Colombia</span>
+            <span className="block text-[10.5px] text-white/50 mt-1">by IA DEV Investments</span>
           </span>
         </Link>
         <Navegacion rol={s.rol} demo={!!emp.demo} interno={emp.modo === "interno"} sinControlEspecial={!controlEspecialIncluido(emp.plan, emp.demo)} />

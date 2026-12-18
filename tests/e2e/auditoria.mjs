@@ -10,6 +10,7 @@ import { chromium, devices } from "playwright-core";
 import { SignJWT } from "jose";
 import pg from "pg";
 
+const PROHIBIDOS = /farmag[eé]n[eé]ricos|plan socio|droaliados|pasteur|distribuciones axa|\baxa\b|allers|coodestol|prodimed|farma comercial|labotek|allmed|medicales|sinergia|zanecol|syd colombia/i;
 const B = process.env.BASE ?? "http://localhost:4500";
 let fallos = 0, revisadas = 0;
 const ok = (c, m, x = "") => { if (!c) { console.log(`FAIL ${m}${x ? " — " + x : ""}`); fallos++; } };
@@ -49,6 +50,13 @@ while (pendientes.length) {
   ok(meta.og && meta.ogt, `${ruta}: Open Graph`);
   ok(meta.lang === "es-CO", `${ruta}: lang es-CO`);
   for (const t of meta.ld) { try { JSON.parse(t); } catch { ok(false, `${ruta}: JSON-LD inválido`); } }
+  // Regla de Oscar (17-18/12/2026): la web no nombra a Farmagenéricos, ni el Plan Socio, ni a ningún proveedor de
+  // medicamentos. Fuera por ahora: el correo de contacto (dominio farmagenericoscolombia.com, hasta tener buzón en
+  // regenta.pro) y la dirección de la ficha de G2 (su «slug» lo pone G2; se cambia en G2).
+  const visible = (await p.evaluate(() => document.body.innerText + "\n" + document.title + "\n" +
+    [...document.querySelectorAll('meta[name="description"], meta[property^="og:"]')].map((m) => m.getAttribute("content")).join("\n"))) + "\n" + meta.ld.join("\n");
+  const prohibido = visible.replace(/[\w.-]+@farmagenericoscolombia\.com/gi, "").replace(/https:\/\/www\.g2\.com\/products\/[\w-]+/g, "").match(PROHIBIDOS);
+  ok(!prohibido, `${ruta}: nombra algo que la web no puede nombrar`, prohibido?.[0]);
   for (let i = 1; i < meta.saltos.length; i++) ok(meta.saltos[i] - meta.saltos[i - 1] <= 1, `${ruta}: salto de encabezado`, `h${meta.saltos[i - 1]} → h${meta.saltos[i]}`);
   for (const im of meta.imgs) {
     ok(im.alt.length >= 8, `${ruta}: imagen sin texto alternativo`, im.src);

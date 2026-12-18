@@ -12,7 +12,7 @@ export default async function EntrarConsola() {
       <div className="w-full max-w-md tarjeta p-6 sm:p-8">
         <Marca />
         <h1 className="mt-6 font-cond text-[34px] leading-tight" style={{ fontWeight: 700 }}>Consola de Regenta</h1>
-        <p className="mt-1 text-muted">Solo para el equipo de Farmagenéricos Colombia.</p>
+        <p className="mt-1 text-muted">Solo para el equipo de Regenta.</p>
         <FormAcceso consola />
       </div>
     </main>

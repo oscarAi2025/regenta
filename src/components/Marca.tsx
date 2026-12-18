@@ -17,15 +17,15 @@ export function Isotipo({ size = 40, claro = false }: { size?: number; claro?: b
 }
 
 /** Logotipo completo: símbolo + «Regenta» + lo que es (facturación e IA para el sector farmacéutico) + la firma de
- *  Farmagenéricos Colombia. `compacto` quita el descriptor (barras estrechas). */
+ *  IA DEV Investments, la empresa que lo hace. `compacto` quita el descriptor (barras estrechas). */
 export function Marca({ claro = false, firma = true, compacto = false }: { claro?: boolean; firma?: boolean; compacto?: boolean }) {
   return (
-    <span className="inline-flex items-center gap-2.5" aria-label="Regenta, facturación e IA para el sector farmacéutico, by Farmagenéricos Colombia">
+    <span className="inline-flex items-center gap-2.5" aria-label="Regenta, facturación e IA para el sector farmacéutico, by IA DEV Investments">
       <Isotipo size={42} claro={claro} />
       <span className="leading-none">
         <span className={`block font-cond text-[28px] tracking-[-0.03em] ${claro ? "text-white" : "text-ink"}`} style={{ fontWeight: 700 }}>Regenta</span>
         {!compacto && <span className={`hidden sm:block text-[11.5px] font-semibold mt-[3px] whitespace-nowrap ${claro ? "text-teal-300" : "text-teal-700"}`}>Facturación e IA para el sector farmacéutico</span>}
-        {firma && <span className={`block text-[10px] mt-[2px] whitespace-nowrap ${claro ? "text-white/55" : "text-muted"}`}>by Farmagenéricos Colombia</span>}
+        {firma && <span className={`block text-[10px] mt-[2px] whitespace-nowrap ${claro ? "text-white/55" : "text-muted"}`}>by IA DEV Investments</span>}
       </span>
     </span>
   );

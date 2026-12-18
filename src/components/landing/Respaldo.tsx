@@ -13,7 +13,7 @@ export function Respaldo() {
   return (
     <section className="max-w-6xl mx-auto px-4 sm:px-6 py-16" aria-labelledby="respaldo">
       <h2 id="respaldo" className="font-cond text-[36px] sm:text-[48px] leading-[1]" style={{ fontWeight: 700 }}>Hecho para cumplir la norma colombiana</h2>
-      <p className="mt-3 text-lg text-muted max-w-3xl">Regenta lo respalda Farmagenéricos Colombia, de IA DEV INVESTIMENTS COLOMBIA S.A.S. (NIT 901.845.370-5), y está construido sobre las reglas que vigilan a tu droguería.</p>
+      <p className="mt-3 text-lg text-muted max-w-3xl">Regenta lo hace IA DEV INVESTIMENTS COLOMBIA S.A.S. (NIT 901.845.370-5) y está construido sobre las reglas que vigilan a tu droguería.</p>
       <ul className="mt-8 grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {ITEMS.map(([t, d, h]) => (
           <li key={t}>{h ? (

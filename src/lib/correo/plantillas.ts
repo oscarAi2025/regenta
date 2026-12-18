@@ -32,16 +32,16 @@ ${o.parrafos.map(p).join("\n")}
 ${o.boton ? `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:8px 0 24px"><tr><td style="background:#fbbf24;border-radius:12px"><a href="${esc(o.boton.href)}" style="display:inline-block;padding:14px 26px;font:bold 16px Arial,Helvetica,sans-serif;color:#0b1f33;text-decoration:none">${esc(o.boton.texto)}</a></td></tr></table>` : ""}
 ${(o.despues ?? []).map(p).join("\n")}
 ${p(`¿Dudas? Responde este correo o escríbenos por <a href="${esc(wa("Hola, tengo una pregunta sobre Regenta."))}" style="color:#0f766e">WhatsApp ${esc(TELEFONO)}</a>.`)}
-${p("El equipo de Regenta · Farmagenéricos Colombia")}
+${p("El equipo de Regenta")}
 </td></tr>
 <tr><td style="padding:20px 28px;background:#f6f9f8;font:12px/1.5 Arial,Helvetica,sans-serif;color:#5b6d75">
-Regenta es un producto de Farmagenéricos Colombia, establecimiento de IA DEV INVESTIMENTS COLOMBIA S.A.S., NIT 901.845.370-5, Ibagué, Tolima. ${esc(CORREO)}.<br>
+Regenta es un producto de IA DEV INVESTIMENTS COLOMBIA S.A.S., NIT 901.845.370-5, Ibagué, Tolima. ${esc(CORREO)}.<br>
 Tratamos tus datos según la Ley 1581 de 2012: <a href="${SITIO}/privacidad" style="color:#5b6d75">política de datos</a>.${o.baja ? `<br>¿No quieres recibir más correos como este? <a href="${esc(o.baja)}" style="color:#5b6d75">Darte de baja</a>.` : ""}
 </td></tr></table></td></tr></table></body></html>`;
   const quitar = (t: string) => t.replace(/<a [^>]*href="([^"]+)"[^>]*>([^<]*)<\/a>/g, "$2 ($1)").replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"');
   const texto = [o.titulo, "", ...o.parrafos.map(quitar), ...(o.boton ? [`${o.boton.texto}: ${o.boton.href}`, ""] : []), ...(o.despues ?? []).map(quitar),
-    `¿Dudas? Responde este correo o escríbenos por WhatsApp ${TELEFONO}.`, "El equipo de Regenta · Farmagenéricos Colombia", "",
-    "Regenta es un producto de Farmagenéricos Colombia (IA DEV INVESTIMENTS COLOMBIA S.A.S., NIT 901.845.370-5), Ibagué, Tolima.",
+    `¿Dudas? Responde este correo o escríbenos por WhatsApp ${TELEFONO}.`, "El equipo de Regenta", "",
+    "Regenta es un producto de IA DEV INVESTIMENTS COLOMBIA S.A.S. (NIT 901.845.370-5), Ibagué, Tolima.",
     ...(o.baja ? [`Darte de baja: ${o.baja}`] : [])].join("\n");
   return { html, texto, previa: o.previa };
 }
