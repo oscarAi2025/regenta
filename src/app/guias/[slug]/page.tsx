@@ -8,6 +8,7 @@ import { CabeceraPublica } from "@/components/landing/Cabecera";
 import { Pie } from "@/components/landing/Pie";
 import { BarraMovil } from "@/components/landing/BarraMovil";
 import { SITIO, wa } from "@/lib/sitio";
+import { VideoRegenta, videoDePagina, VIDEOS_REGENTA } from "@/components/landing/VideoRegenta";
 
 export const dynamicParams = false;
 export function generateStaticParams() { return GUIAS.map((g) => ({ slug: g.slug })); }
@@ -71,6 +72,7 @@ export default async function PaginaGuia({ params }: { params: Promise<{ slug: s
             <span className="text-white/80">Factura DIAN, vencimientos por lote e INVIMA en un solo programa. Pruébalo gratis, sin tarjeta.</span></p>
           <BotonDemo texto="Probar gratis ahora" className="btn-cta h-12 px-5 shrink-0" />
         </aside>
+        {videoDePagina(g.slug) === VIDEOS_REGENTA.alertas && <div className="-mx-4 sm:-mx-6"><VideoRegenta titulo="Míralo en un minuto con Regenta" video={VIDEOS_REGENTA.alertas} /></div>}
         <article className="mt-8 grid gap-8 text-[17px] leading-relaxed">
           {g.bloques.map((b, i) => (
             <section key={b.h2}>
