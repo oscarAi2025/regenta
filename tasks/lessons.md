@@ -562,3 +562,7 @@
   de estado del botón (el botón estaba activo y sin diálogos abiertos). Sin causa demostrada no se toca la caja. Si
   vuelve: medir si la caja se vuelve a montar (las líneas vuelven del almacenamiento local, `cobrando` no) en el primer
   segundo tras cargar.
+
+## 19/12/2026 · Vídeo de alertas INVIMA en la portada (sesión paralela)
+- Otra sesión subió el mismo vídeo a main mientras trabajaba: antes de empezar un cambio en la web, `git fetch` y mirar origin/main para no duplicar. Se fusionó en una sola entrada (`alertas`) con lo mejor de ambas.
+- e2e en local: el servidor necesita `REGENTA_SESSION_SECRET`, `REGENTA_DEMO=1` y `REGENTA_DEMO_SIN_LIMITES=1`, y la base recién sembrada antes de cada corrida. `ia.mjs` no pasa sin red ni clave de IA (entorno, no código).
