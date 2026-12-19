@@ -549,3 +549,16 @@
   proveedores de medicamentos. auditoria.mjs lo vigila en cada página pública (PROHIBIDOS). La demo es parte de la web.
 - Un `error.tsx` en (app) o en la raíz hizo volver el React 418 (4 de 100 visitas); `global-error.tsx` solo, 0 de 200.
   Para el error en español basta global-error: Next siempre lo monta y no cambia el árbol.
+
+## 19/12/2026 · QA diaria: gestion se caía por el JSON-LD del vídeo (la suite no corrió el 18/12)
+- El VideoObject de la portada (a8e2e83, 18/12) añadió un segundo `<script type="application/ld+json">` y gestion.mjs
+  leía `locator(...).textContent()` en modo estricto: «resolved to 2 elements» y la suite se caía entera en la portada,
+  escondiendo sus otras 85 comprobaciones. Corregida: lee todos los bloques (`allTextContents`), exige que cada uno sea
+  JSON válido y busca los tipos en el conjunto (portada y guías). 90/90.
+- Regla: un cambio en las páginas públicas (datos estructurados, vídeos, terceros) corre antes del push gestion.mjs y
+  auditoria.mjs, no solo la suite del tema. Y en las pruebas, nunca `textContent()` sobre un selector que puede repetirse.
+- turnos.mjs: 4 de 48 vueltas el primer F9 de la primera venta (≈1 s después de cargar /caja) no abrió el cobro; un
+  segundo F9 sí. Los 4 fallos, en las 12 primeras vueltas; 0 de 36 después, también con sondas de navegación, de foco y
+  de estado del botón (el botón estaba activo y sin diálogos abiertos). Sin causa demostrada no se toca la caja. Si
+  vuelve: medir si la caja se vuelve a montar (las líneas vuelven del almacenamiento local, `cobrando` no) en el primer
+  segundo tras cargar.

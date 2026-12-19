@@ -38,7 +38,10 @@ async function entrar(ctx, quien) {
   ok(await p.locator("h1").count() === 1, "una sola h1");
   ok(!(await p.locator('meta[name="robots"][content*="noindex"]').count()), "la portada es indexable");
   ok(await p.locator('link[rel="canonical"]').count() === 1, "tiene canonical");
-  const ld = await p.locator('script[type="application/ld+json"]').textContent();
+  // Puede haber varios bloques (SoftwareApplication + FAQPage, y el VideoObject del vídeo de la portada): todos JSON válido.
+  const bloques = await p.locator('script[type="application/ld+json"]').allTextContents();
+  const ld = bloques.join("\n");
+  ok(bloques.length >= 1 && bloques.every((t) => { try { JSON.parse(t); return true; } catch { return false; } }), "datos estructurados: JSON válido", `${bloques.length} bloques`);
   ok(ld.includes("SoftwareApplication") && ld.includes("FAQPage"), "datos estructurados SoftwareApplication + FAQPage");
   const imgs = await p.locator("main img").evaluateAll((xs) => xs.map((x) => ({ alt: x.alt, src: x.getAttribute("src") })));
   ok(imgs.length >= 4 && imgs.every((i) => i.alt.length > 10), "capturas con texto alternativo", `${imgs.length}`);
@@ -91,7 +94,7 @@ async function entrar(ctx, quien) {
   for (const h of enlaces) {
     const r = await p.goto(B + h);
     const t = await p.title(), d = await p.locator('meta[name="description"]').getAttribute("content");
-    const ld = await p.locator('script[type="application/ld+json"]').textContent();
+    const ld = (await p.locator('script[type="application/ld+json"]').allTextContents()).join("\n");
     ok(r.status() === 200 && t.length <= 60 && d.length <= 160 && ld.includes("Article") && ld.includes("BreadcrumbList") && await p.locator("h1").count() === 1 && await p.locator('form[action="/demo"]').count() >= 2,
       `guía ${h}`, `${t.length} car. título, ${d.length} descripción`);
   }
