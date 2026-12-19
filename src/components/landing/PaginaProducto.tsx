@@ -48,7 +48,7 @@ export function PaginaProducto({ p }: { p: Pagina }) {
           </div>
         </section>
         <Cumplimiento />
-        {(p.grupo === "software" || p.ruta === "caja-pos" || p.ruta === "facturacion-electronica") && <VideoRegenta titulo={`${p.corto}: míralo funcionando`} video={videoDePagina(p.ruta)} />}
+        {(p.grupo === "software" || p.ruta === "caja-pos" || p.ruta === "facturacion-electronica" || ["alertas-invima", "regenta-ia"].includes(p.ruta)) && <VideoRegenta titulo={`${p.corto}: míralo funcionando`} video={videoDePagina(p.ruta)} />}
         <section className="max-w-6xl mx-auto px-4 sm:px-6 py-14 grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {p.beneficios.map(([t, d], i) => <div key={t} className={`tarjeta p-5 border-t-[5px] ${["border-t-teal-500", "border-t-sky-500", "border-t-amber-400", "border-t-violet-500"][i % 4]}`}><h2 className="font-cond text-2xl leading-tight" style={{ fontWeight: 700 }}>{t}</h2><p className="mt-2 text-muted leading-relaxed">{d}</p></div>)}
         </section>
